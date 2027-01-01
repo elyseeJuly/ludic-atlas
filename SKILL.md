@@ -13,7 +13,7 @@ Design for the intended player experience, not feature count. **Specifications d
 - [Taxonomy](references/pattern-taxonomy.md): read before selection or audit; classify and deduplicate M/P IDs. The 45 entries are not 45 independent mechanics.
 - [Source patterns](references/mechanics-catalogue.md): M01–M20; when to use, reject and test.
 - [Portfolio patterns](references/portfolio-patterns.md): P01–P25; core candidates, systems, variants and principles. Read matching IDs.
-- [Recipes](references/implementation-recipes.md): selected IDs for code-ready contracts, tunable parameters and counterexamples; not universal acceptance standards.
+- [Recipes](references/implementation-recipes.md): code-ready contracts, tunable parameters and counterexamples (not universal acceptance standards). Jump directly to selected `### Mxx` / `### Pxx` sections rather than loading the entire file.
 - [Systems](references/system-design.md): selection, coupling, resource balance, progression, pacing, accessibility.
 - [Validation](references/validation.md): state contracts, experimental design, evidence, tests, player-facing copy and interaction QA.
 - [Illustrative case studies](references/case-studies.md): fictional design fixtures; do not treat them as evidence of implementation or player enjoyment. Inspect authorized current project sources to establish actual evidence.
@@ -56,7 +56,7 @@ Use selected recipes; adapt to the real project. Define trigger, eligibility, pl
 
 Teach by practice and readable feedback. Use suitable visual/audio/haptic cues, calibration, remapping or assist options; not color, tiny text or audio alone. Preserve responsive input, deliberate or reversible decisions, pause/exit and fair outcomes. No deceptive near misses, paid random rewards, manipulative countdowns or pressure.
 
-**Player-visible design:** use clear action labels, in-world cues and actual results instead of explanatory text. Keep mechanics IDs, architecture, debug logs, technical names and QA reports in developer artifacts. Remove repeated headings, decorative labels and unnecessary explanations; don't expose backend steps or add meaningless confirmation/wait. Preserve essential rules, choices, risks, accessibility, story, consent and recovery instructions. When available use product-copy-qa on the real interface; otherwise apply the copy/interaction gate in validation.md.
+**Player-visible design:** use clear action labels, in-world cues and actual results instead of explanatory text. Keep mechanics IDs, architecture, debug logs, technical names and QA reports in developer artifacts. Remove repeated headings, decorative labels and unnecessary explanations; don't expose backend steps or add meaningless confirmation/wait. Preserve essential rules, choices, risks, accessibility, story, consent and recovery instructions. When an external copy-QA skill (such as `product-copy-qa`) is available, run it on the real interface; otherwise apply the copy/interaction gate in validation.md.
 
 ### 5. Validate behavior and experience
 

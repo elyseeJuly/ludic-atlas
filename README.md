@@ -12,8 +12,14 @@ Ludic Atlas helps diagnose the core gameplay loop, select and deduplicate mechan
 
 ## Quick start
 
-- In an Agent Skills environment, install the whole directory as `game-mechanics-design`, keeping `SKILL.md`, `references/`, `assets/` and `scripts/` together.
-- In other environments, ask the agent to read [SKILL.md](SKILL.md) and load relevant reference files.
+- In an Agent Skills environment, clone or install the whole directory as `game-mechanics-design` (matching the stable Skill ID in `SKILL.md`), keeping `SKILL.md`, `references/`, `assets/` and `scripts/` together. For example:
+
+```sh
+git clone https://github.com/elyseeJuly/ludic-atlas.git ~/.codex/skills/game-mechanics-design
+```
+
+  Adjust the target parent path to match your Agent Skills client (for example `.claude/skills/game-mechanics-design` or your workspace skills folder).
+- In other environments, ask the agent to read [SKILL.md](SKILL.md) and load only the relevant reference files.
 
 Try: “Audit my game's core loop. Identify the most important friction, reuse existing mechanics, propose one meaningful change, and define tests. Do not change code yet.”
 
@@ -37,7 +43,7 @@ The canonical documentation is in English (v1.4.2). Chinese mirrors of the taxon
 
 ## Validation and contribution
 
-Run:
+Run (use `python` on Windows if `python3` is not aliased):
 
 ```sh
 python3 scripts/check_catalogue.py --self-test

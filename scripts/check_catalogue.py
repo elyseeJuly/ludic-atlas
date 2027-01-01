@@ -51,12 +51,10 @@ def check_docs(docs: dict[str, str]) -> list[str]:
             count = len(re.findall(r"^- \*\*" + re.escape(field) + r":\*\* .+\S", body, re.M))
             expect(count, 1, f"{i} recipe field {field}")
     # Canonical English IDs/roles/recipe contracts must match the Chinese mirrors.
-    cn_names = {name: "zh-CN/" + name for name in required[1:]}
-    cn_names = {name: mirror for name, mirror in cn_names.items()}
-    for mirror in cn_names.values():
-        if mirror not in docs:
-            errors.append(f"missing Chinese mirror: {mirror}")
-    if any(mirror not in docs for mirror in cn_names.values()):
+    cn_mirrors = ["zh-CN/" + name for name in required[1:]]
+    missing_mirrors = [mirror for mirror in cn_mirrors if mirror not in docs]
+    if missing_mirrors:
+        errors.extend(f"missing Chinese mirror: {mirror}" for mirror in missing_mirrors)
         return errors
     cn_roles = {"核心候选": "Core candidate", "系统": "System",
                 "衍生": "Derivative", "原则": "Principle"}
@@ -75,10 +73,11 @@ def check_docs(docs: dict[str, str]) -> list[str]:
             expect(len(re.findall(r"^- \*\*" + field + r"：\*\* .+\S", body, re.M)), 1, f"{i} Chinese portfolio field {field}")
     def recipe_blocks(content):
         return dict(re.findall(r"^### ([MP]\d{2}) [^\n]+\n(.*?)(?=^### [MP]\d{2} |^## |\Z)", content, re.M | re.S))
+    en_recipes = recipe_blocks(recipes)
     for i, body in recipe_blocks(cn_recipes).items():
         for field in ["开发指令", "参数与边界", "最低验收", "反例与判定口径（待运行）"]:
             expect(len(re.findall(r"^- \*\*" + re.escape(field) + r"：\*\* .+\S", body, re.M)), 1, f"{i} Chinese recipe field {field}")
-        english = recipe_blocks(recipes).get(i, "")
+        english = en_recipes.get(i, "")
         def parameter_ids(text, label):
             line = re.search(r"^- \*\*" + re.escape(label) + r"\*\* (.*)$", text, re.M)
             return set(re.findall(r"(?<![A-Za-z0-9_])[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+", line.group(1))) if line else set()
@@ -141,7 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true", help="also test rejection of nine deliberately broken in-memory inputs")
     args = parser.parse_args()
-    docs = {str(p.relative_to(ROOT)): p.read_text(encoding="utf-8")
+    docs = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
             for p in ROOT.rglob("*.md")}
     errors = check_docs(docs) + check_links(ROOT, docs)
     if not errors and args.self_test:
