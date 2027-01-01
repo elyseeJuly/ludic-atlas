@@ -1,0 +1,13 @@
+interface:
+  display_name: "Ludic Atlas · 游艺图谱"
+  short_description: "Design, classify and test original game mechanics"
+  default_prompt: 使用 $game-mechanics-design 诊断游戏核心循环，设计机制组合并提出可验证的实机验收方案。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
