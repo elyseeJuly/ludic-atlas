@@ -1,89 +1,91 @@
-# Pattern taxonomy / 机制分类与去重（V1.4）
+# Pattern Taxonomy and Deduplication (v1.4)
 
-目的：维护一份可追溯的设计工具箱，而非宣称发现了 45 个彼此独立的游戏原语。20 个 M 条目保留原始卡片顺序和归属；25 个 P 条目保留通用设计职责与关联编号，公开版不提供内部项目定位。分类是本工具箱的工程决策，不是学界共识或原创性/有效性证明。
+[简体中文](../zh-CN/references/pattern-taxonomy.md)
 
-## 六个职责层（不是六个线性开发阶段）
+The aim is a traceable design toolbox, not a claim to have discovered 45 independent game primitives. The 20 M entries retain source order and attribution; the 25 P entries retain general design responsibilities and relationships. The public edition does not disclose internal project locations. This taxonomy is an engineering decision for this toolbox, not academic consensus or proof of originality or effectiveness.
 
-| 层 | 职责 | 产出 |
+## Six responsibility layers (not six sequential development stages)
+
+| Layer | Responsibility | Deliverable |
 |---|---|---|
-| 1 体验目标 | 要让谁体验到什么，当前瓶颈是什么 | 五阶段诊断、核心循环、目标及反证 |
-| 2 核心机制 / 候选 | 改变玩家可行行动、信息、决策、成本或实质结果的规则 | 可操作的状态转换与因果区别 |
-| 3 衍生模式 | 复用、限制、组合或细化已有模式 | 父模式与额外变化，不重复计数 |
-| 4 系统与设计模式 | 支撑决策的架构、跨机制约束、体验支持 | 状态所有者、接口、设计不变量 |
-| 5 工程配方 | 实现上述契约的可适配指令 | 参数、边界、事件、恢复、测试 |
-| 6 实证验收 | 判断行为与体验是否兑现假设 | E0–E4 分级证据、反例、回归 |
+| 1 Experience goals | Who should experience what, and what is the bottleneck? | Five-stage diagnosis, core loop, goals and disconfirming evidence |
+| 2 Core mechanics / candidates | Rules changing feasible actions, information, decisions, costs or substantive outcomes | Operable transitions and causal distinctions |
+| 3 Derivatives | Reuse, constrain, combine or refine existing patterns | Parent pattern and incremental change, without double counting |
+| 4 Systems and design patterns | Architecture supporting decisions, shared constraints and experience support | State ownership, interfaces, design invariants |
+| 5 Engineering recipes | Adaptable instructions implementing those contracts | Parameters, boundaries, events, recovery and tests |
+| 6 Empirical acceptance | Determine whether behavior and experience satisfy the hypothesis | E0–E4 evidence, counterexamples and regression checks |
 
-四阶段工作流（体验→设计→工程→证据）仍有效；以上是条目职责的细分。M/P 是来源，不是层级。入口不要把设计原则、架构、反馈或测试当成可直接增加的玩法。
+The four-stage workflow (experience → design → engineering → evidence) still applies. These layers refine responsibilities; M/P denotes provenance, not hierarchy. Do not treat design principles, architecture, feedback or tests as directly additive gameplay.
 
-## 分类规则与使用方法
+## Classification and use
 
-1. 先盘点项目中已经存在、计划中、部分实现、已运行验证的规则，定位代码/文档/行为证据；同一规则可有多个标签，但只建立一个主要实现契约、一个状态所有者与一组共享不变量。
-2. 给候选写出「同一初态与条件下，改变 X，玩家能/愿意采取 Y，得到可观察差异 Z」。仅改显示、改代码结构或调整数值不自动算新机制；反馈本身可能改变决策的信息，但其来源条目仍按主职责归类。
-3. 与相关 M/P 对照。能用已有条目完全解释的就合并/引用；仅改变表现、参数或情境的是实例；额外约束或交互语义是衍生；状态/反馈/教学/验收要求属于系统或原则。对同一个设计可以并列标签，不能机械相加为新增玩法数。
-4. 检查反事实：移除该变化并保持其他条件一致，是否失去目标体验的真实行动、信息或策略差异？指出可观测反证、目标受众、增加/降低难度与认知负荷的原因；不能回答则保留为 E0 候选、不向工程硬塞。
-5. 有实质冲突时，优先项目已批准设计与核心体验；记录选择、复用、暂缓或拒绝、理由以及联合测试。不给所有游戏强制添加风险、评分、进程、重试、收集或留存。
+1. Inventory existing, planned, partially implemented and runtime-verified rules; locate code, documentation and behavioral evidence. A rule may have multiple tags but should have one primary implementation contract, one authoritative state owner and shared invariants.
+2. State each candidate as: under the same initial state and conditions, changing X allows or motivates player action Y, producing observable difference Z. Presentation, restructuring code or adjusting numbers are not automatically new mechanics. Feedback can change information available for decisions, but classify each entry by its primary responsibility.
+3. Compare neighboring M/P entries. Merge or reference anything fully explained by an existing pattern. Presentation, parameter or context changes are instances; added constraints or interaction semantics are derivatives; state, feedback, teaching and validation requirements belong to systems or principles. Multiple labels do not increase the number of mechanics.
+4. Test the counterfactual: with the change removed and other conditions held constant, does the target experience lose a real difference in action, information or strategy? Specify observable disconfirmation, target audience and why difficulty or cognitive load changes. If unclear, retain an E0 hypothesis rather than force implementation.
+5. Resolve material conflicts in favor of approved project design and core experience. Record adoption, reuse, deferral or rejection, reasons and joint tests. Do not mandate risk, scoring, progression, retry, collection or retention in every game.
 
-## M01–M20：来源卡片交叉表
+## M01–M20: source-card crosswalk
 
-M 条目有意保持原貌编号，**不假设 20 条互斥**。表中「核心候选」「衍生」「系统」「原则」代表主职责；并不改变来源署名。
+M entries intentionally retain source numbering and **are not assumed mutually exclusive**. Roles identify primary responsibilities without changing source attribution.
 
-| ID | 主职责 | 最小区别 / 设计作用 | 相邻条目、避免双计 |
+| ID | Primary role | Smallest distinction / design function | Neighbors and double-counting guard |
 |---|---|---|---|
-| M01 | 核心候选 | 风险可见且选择改变净收益分布 | M02 将风险累积到是否落袋；M08 机会成本；P18 情境价值 |
-| M02 | 衍生 | 可主动结算暂存收益，否则继续承担可失去的赌注 | M01 风险族；M03 非必需计量，连击不天然等于押注 |
-| M03 | 核心候选 | 连续有效行动改变后续效果/分数或策略 | M04 时间精度；纯显示计数是反馈而非新增规则 |
-| M04 | 核心候选 | 输入相对参考时间的误差改变实际结果 | M09 响应线索与 P20 辅助不是另一个判定器 |
-| M05 | 核心候选 | 互斥提议限制未来构筑选择 | M06 组合增益；随机抽取提议不是 M15 必需条件 |
-| M06 | 系统 | 两能力交互产生不同于孤立效果的结果 | M20 通用交互法则；P12 改动作语法的特化 |
-| M07 | 核心候选 | 情境/类型使策略优势互换 | M06 协同、P18 匹配；单向伤害加成不构成完整克制 |
-| M08 | 核心候选 | 一项有限库存用于相互竞争的用途 | M01 取舍；P18 价值匹配；P09 可为多维、不必共享库存 |
-| M09 | 原则 | 危险预告使可响应风险可读且公平 | M04 时间判断，P21 响应权；预告/判定各有契约 |
-| M10 | 衍生 | 有明确终点的力量/权限反转 | M19 持续能力开放；M18 强度节律；仅涨伤害未必改变策略 |
-| M11 | 系统 | 差距触发有上限的追赶机会并随接近退出 | M07/M08 可提供反制；不等于替玩家获胜 |
-| M12 | 核心候选 | 随阶段收缩合法空间或行动机会 | M18 调度节律；收缩必须实质影响策略 |
-| M13 | 原则 | 如实显示失败时的可比目标距离 | M14 重试行为；M16 可比历史；不另计一次失败机制 |
-| M14 | 系统 | 重试路径低摩擦且重置范围明确 | P08 原地恢复，P10 跨尝试继承，M13 失败反馈 |
-| M15 | 核心候选 | 已挣得奖励的结果分布存在可选惊喜 | M05 随机提议、P25 重复利用；不应作为强制刷取或付费随机 |
-| M16 | 衍生 | 在可比较条件下与自己记录竞争 | M13 进展反馈，M14 练习重试；P05 改因果不是鬼影回放 |
-| M17 | 核心候选 | 可推断的替代路径改变到达成本 | M19 工具开放；M20 可涌现路径；不是隐藏唯一正确解 |
-| M18 | 系统 | 强度与真实休息交替形成会话节奏 | M10 局部峰值、P07 决策性等待；自然休息不一定是新规则 |
-| M19 | 核心候选 | 新能力跨情境改变可达状态或可用行动 | P01 规则理解不必增加能力；P12 组合式能力 |
-| M20 | 系统 | 一致通用规则产生非单一脚本的交互结果 | M06 协同特例，P06 反馈原则，P14 自治执行 |
+| M01 | Core candidate | Visible risk; choice changes net payoff distribution | M02 accumulates stakes until banking; M08 opportunity cost; P18 context value |
+| M02 | Derivative | Voluntarily bank temporary gains or continue with a stake that can be lost | M01 risk family; M03 is not required, and a streak is not inherently a wager |
+| M03 | Core candidate | Consecutive valid actions alter later effects, score or strategy | M04 timing precision; display-only counters are feedback |
+| M04 | Core candidate | Input error relative to a reference time changes actual outcomes | M09 response cues and P20 assistance are not separate judgement engines |
+| M05 | Core candidate | Mutually exclusive offers constrain future build choices | M06 synergy; randomized offers do not require M15 |
+| M06 | System | Interacting abilities produce effects unlike their isolated effects | M20 general interactions; P12 specialization changing the action grammar |
+| M07 | Core candidate | Context or type reverses relative strategic advantage | M06 synergy; P18 matching; unilateral damage bonuses are not a full counter system |
+| M08 | Core candidate | Finite inventory serves competing uses | M01 trade-off; P18 value matching; P09 can be multidimensional without shared stock |
+| M09 | Principle | Telegraphs make respondable danger readable and fair | M04 timing judgement; P21 response rights; telegraph and judgement have separate contracts |
+| M10 | Derivative | Temporary reversal of power or permission with a defined ending | M19 persistent access; M18 pacing; damage increases alone may not change strategy |
+| M11 | System | Gap triggers bounded catch-up opportunity that fades as gap closes | M07/M08 can supply counters; does not win for the player |
+| M12 | Core candidate | Legal space or action opportunities shrink by phase | M18 pacing; contraction must materially affect strategy |
+| M13 | Principle | Truthfully show comparable distance from goal after failure | M14 retry, M16 comparable history; not another failure mechanic |
+| M14 | System | Low-friction retry with explicit reset scope | P08 local recovery; P10 cross-attempt inheritance; M13 failure feedback |
+| M15 | Core candidate | Earned reward distribution offers optional surprise | M05 randomized offers; P25 repeat reuse; no compulsory grinding or paid randomness |
+| M16 | Derivative | Compete with a personal record under comparable conditions | M13 progress feedback, M14 practice; P05 changes causality rather than replaying a ghost |
+| M17 | Core candidate | Inferable alternative path changes traversal cost | M19 tools; M20 emergent paths; not a concealed sole solution |
+| M18 | System | Alternating intensity and real rest shape session pacing | M10 local peaks; P07 strategic waiting; natural rest is not necessarily a new rule |
+| M19 | Core candidate | New capability changes reachable states or legal actions across contexts | P01 understanding requires no new ability; P12 combination-based capability |
+| M20 | System | Consistent general rules produce interactions beyond a single script | M06 synergy; P06 feedback; P14 autonomous execution |
 
-## P01–P25：扩展条目去重表
+## P01–P25: extension deduplication matrix
 
-主分类为 **10 个待验证核心候选、6 个条件性系统模式、3 个衍生模式、6 条设计/工程原则**；不宣称十个候选在全游戏理论中独立或已被实证。个别项目可能使系统模式具备独特玩法，但须按上面的区分检验，不能自动升级为新条目。
+Primary roles comprise **10 unvalidated core candidates, 6 conditional systems, 3 derivatives and 6 design/engineering principles**. No claim is made that the ten candidates are independent across game theory or empirically established. Individual projects may give systems distinctive gameplay, but that requires the distinction test above, not automatic promotion.
 
-| ID | 主职责 | 最小区别 / 保留理由 | 重合、边界及反事实 |
+| ID | Primary role | Smallest distinction / retention rationale | Overlap, boundaries and counterfactual |
 |---|---|---|---|
-| P01 | 核心候选 | 同一角色能力下，理解规则即可采取不同合法策略 | M19 的新工具/知识旗标门禁不算纯知识成长；无新增能力仍可成功才成立。P02 可支持但非必需 |
-| P02 | 系统 | 独立事实与主体可知证据，可支持不同信息成本 | P01/P03 的状态架构；如果知识从不影响决策，仅为数据库，不另计玩法 |
-| P03 | 核心候选 | 主动选取可鉴别竞争假设的观测/实验 | P01 是学会，P03 是选择怎样验证；同数据重复、纯解锁观察或随机猜答案不能成立 |
-| P04 | 系统 | 稳定身份和历史让对象价值/后续处置可追溯 | P19/P13；若仅显示年表是呈现/存档系统，若历史影响选取/交换则有玩法意义 |
-| P05 | 核心候选 | 改一个决定并在相同初态重算下游因果 | M14 重开、M16 轨迹回放不重算因果；普通 undo 无可比较因果则非 P05；只读反事实亦可，真实提交非必需 |
-| P06 | 原则 | 行动产生真实状态变化并可感知反馈 | M20 可有世界响应，M04 可有反馈；同规则换成烟花不产生新机制；反馈由真实状态派生 |
-| P07 | 核心候选 | 不行动在明确的时间/机会成本下是合法策略 | M18 休息是节律，M04 休止可用时机判定；WAIT 必须改变实际结果，非空等/暂停 |
-| P08 | 衍生 | 在当前世界原地调整或救援而非整次重置 | M14 恢复族；M13 真实失败信息；若只减少重试等待即 M14，原地持续恢复才是特化 |
-| P09 | 核心候选 | 多状态互相影响且合宜区间优于全刷满 | M08 有共同库存、M07 有情境克制；若只是两条独立累加条不成立 |
-| P10 | 核心候选 | 失败原因产生跨尝试继承的可用新情境/选择 | M14 重置与 M13 反馈不改变下一轮世界；单纯永久加点不充分 |
-| P11 | 核心候选 | 玩家在委托范围、控制权、预算与干预之间取舍 | M08 资源竞争，P14 自治；后台自动结算无授予/撤销决定时不是该玩法 |
-| P12 | 衍生 | 组件交互生成新动词或合法转换而非仅数值 | M06/M20 主族，M19 能力开放；同一组合契约共用实现与测试 |
-| P13 | 核心候选 | 身份/行为承诺改变权限和后果 | M07 克制不必有关系；P04 历史可支持；换皮好感数或无选择剧情不充分 |
-| P14 | 系统 | 有预算、有边界的世界自主状态推进 | M20 交互规则、P11 委托；tick/事件幂等不算玩法，无可预测决策影响时只算架构 |
-| P15 | 原则 | 先生成可验证世界状态，再投影内容 | M20 交互规律、P03/P16 校验；随机生成器本身不是玩家动词 |
-| P16 | 原则 | 公共规则与实际目标谓词一致，接受合法解 | M20 支持通用规则；P24 为功能目标的细化，P17 教学；判定器非第二种玩法 |
-| P17 | 原则 | 学习后在结构不同的情境迁移 | P01 的教学/验收支持；等同重复题目或提难度不成立 |
-| P18 | 核心候选 | 同一库存因明确需求/用途/时机而改变价值序 | M07 可类比克制，M08 是稀缺；若只按价格或一条稀有度排序不成立 |
-| P19 | 系统 | 真实玩家产物成为长程可重访/修改/使用对象 | P04 物件历史、P24 功能判定；单纯成就/导出属于支持，真实可用作品才影响玩法 |
-| P20 | 原则 | 基础完整可达，精通是可选目标 | M04/M09/M14 等的跨机制质量约束；勿为了分类创造第二套规则 |
-| P21 | 系统 | 合法响应者能在结算前作出会改变结果的决定 | M04 时机、M09 预告；ACK、事务幂等属工程，若无可选反应则只有事务架构 |
-| P22 | 核心候选 | 不同参与者的动词互补且需要协作决策 | M06/M07 能力关系，P11 授权；仅并行重复单人任务不成立 |
-| P23 | 系统 | 历史改变可解释个体形态与后续行动空间 | P04/P19 记忆与作品；仅动画是表现，若历史改变实际状态/选择才有机制意义 |
-| P24 | 原则 | 实际功能与联合目标判定 | P16 专门化；可共用规则和判定器，不另计核心机制 |
-| P25 | 衍生 | 重遇样本依条件带来新证据或受限用途 | P03 证据分支；M08/P18 资源经济分支；若只是抽奖为 M15、没有新用途则非 P25 |
+| P01 | Core candidate | Understanding a rule enables different legal strategies at unchanged capabilities | M19 tools/knowledge-flag gates are not pure knowledge progression; success without new abilities is necessary. P02 supports but is not required |
+| P02 | System | Separate facts and agent-accessible evidence support different information costs | State architecture for P01/P03; if knowledge never changes decisions, it is only a database |
+| P03 | Core candidate | Actively select observations/experiments distinguishing competing hypotheses | P01 learning versus P03 how to test; duplicate data, observation unlocks alone or guessing do not qualify |
+| P04 | System | Stable identity and history make value/handling traceable | P19/P13; timeline alone is presentation/persistence; history affecting selection or exchange gives gameplay meaning |
+| P05 | Core candidate | Change one decision and recompute downstream causality from the same starting state | M14 reset and M16 replay do not recompute causality; plain undo without comparable causality is not P05. Read-only preview suffices |
+| P06 | Principle | Action produces actual state change with perceptible feedback | M20 world response, M04 feedback; changing visuals to fireworks alone creates no mechanic; derive feedback from true state |
+| P07 | Core candidate | Inaction is legal strategy under explicit time/opportunity costs | M18 rest is pacing; M04 may judge timing of rests. WAIT must affect results, not idle or pause |
+| P08 | Derivative | Local adjustment/rescue in the current world rather than full reset | M14 recovery family; M13 truthful failure information; faster retry alone is M14 |
+| P09 | Core candidate | Interacting states favor suitable ranges rather than maximum values | M08 shares inventory; M07 contextual counters; independent accumulating bars do not qualify |
+| P10 | Core candidate | Actual failure causes create inherited situations/choices across attempts | M14 reset and M13 feedback do not change next run's world; permanent stat boosts alone are insufficient |
+| P11 | Core candidate | Trade-offs between delegation scope, authority, budget and intervention | M08 scarcity, P14 autonomy; automatic backend settlement without granting/revoking decisions is not this mechanic |
+| P12 | Derivative | Component interaction creates verbs or legal transitions beyond numbers | M06/M20 parent family; M19 capability access; same composition contract shares implementation/tests |
+| P13 | Core candidate | Identity and commitments alter permissions and consequences | M07 need not involve relationships; P04 history supports; reskinned affection scores or choice-free scenes are insufficient |
+| P14 | System | Bounded, budgeted autonomous world progression | M20 interactions, P11 delegation; ticks/idempotence alone are architecture without predictable decision effects |
+| P15 | Principle | Generate verifiable world state before projecting content | M20 rules, P03/P16 validation; generator itself is not a player verb |
+| P16 | Principle | Public rules and actual goal predicate agree, accepting valid solutions | M20 general rules; P24 functional refinement, P17 teaching; evaluator is not a second mechanic |
+| P17 | Principle | Apply learned rules to structurally different situations | Teaching/assessment support for P01; repeated questions or higher difficulty alone do not qualify |
+| P18 | Core candidate | Explicit needs/uses/timing change value ordering for the same stock | M07 contextual advantage, M08 scarcity; price/rarity ranking alone does not qualify |
+| P19 | System | Real player artifacts remain revisitable, editable or usable long-term | P04 history, P24 function; achievements/exports alone are support; actual usable artifacts affect gameplay |
+| P20 | Principle | Complete accessible baseline with optional mastery | Cross-mechanic constraint on M04/M09/M14 and others; avoid duplicate rules merely for classification |
+| P21 | System | Authorized responder can make a settlement-changing decision before resolution | M04 timing, M09 telegraphs; ACK/idempotence are engineering; without response choice only transaction architecture |
+| P22 | Core candidate | Complementary participant verbs require cooperative decisions | M06/M07 ability interaction, P11 delegation; parallel duplicate solo work is insufficient |
+| P23 | System | History changes explainable individual form and subsequent action space | P04/P19 memory/artifacts; animation alone is presentation; state/choice differences require evidence |
+| P24 | Principle | Validate actual function and joint goals | P16 specialization; share rules and evaluator without counting another core mechanic |
+| P25 | Derivative | Repeat encounters produce new evidence or bounded uses in specified conditions | P03 evidence branch; M08/P18 economic branch; random rewards alone are M15, no new use is not P25 |
 
-## 决策记录与扩展规约
+## Decision record and extension protocol
 
-记录「既有规则/证据 → 候选 ID 与职责 → 核心差异或复用父条目 → 主实现和相关约束 → 难度/负荷影响与代价 → 可观察反证 → 采用/暂缓/拒绝」。项目专有规则不必硬归类。新增 P ID 前先写最小差异、关联、是否仅变体/原则、授权可公开的来源及证据等级；优先修订已有条目，不为增长数量而增条。保留旧编号/来源和历史版本，不改写历史测试结论。新归纳未运行时标记 E0，代码存在仅 E1，实机与人类体验按 validation.md 各自记录。
+Record: existing rule/evidence → candidate ID and responsibility → causal distinction or reused parent → primary implementation and constraints → difficulty/load impact and cost → observable disconfirmation → adopt/defer/reject. Project-specific rules need not be forced into this taxonomy. Before adding a P ID, document the minimum distinction, relationships, whether it is a variation or principle, publishable provenance and evidence level. Prefer revision to count inflation. Preserve stable IDs, provenance and historical versions; do not rewrite historical test results. Untested abstractions are E0, code existence alone is E1, and runtime and human experience evidence follow [validation](validation.md).
 
-维护本库时运行 `python3 scripts/check_catalogue.py --self-test`（从 Skill 根目录）；它检测编号、职责、配方字段与本地引用一致性。计划扩展编号/分类数时同步更新检查器及 README。通过静态检查不代表规则正确或体验有效。
+Run `python3 scripts/check_catalogue.py --self-test` from the skill root. It checks IDs, roles, recipe fields and local references. Update the checker and README with any intentional change to IDs or classification counts. Static checks do not establish rule correctness or experience effectiveness.

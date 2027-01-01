@@ -8,6 +8,7 @@ Contributions are welcome. Use the same design and evidence standard as the cata
 4. Use original text and examples, public authorized sources or abstract fictional cases. Never submit private repository metadata, personal data, copyrighted game assets, unlicensed cards or third-party transcriptions.
 5. Run `python3 scripts/check_catalogue.py --self-test`. When intentionally extending the taxonomy, update its checker and document the change. This is structural QA, not game QA.
 6. If an entry affects the player interface, preserve meaningful rules, choices, accessibility and recoverability; remove unnecessary copy, confirmations and technical exposure.
-7. Only contribute material you have the right to provide under the project license. Cite third-party references and identify any separate permissions.
+7. Write canonical documentation in English; keep the Chinese reference mirrors aligned when updating shared entries.
+8. Only contribute material you have the right to provide under the project license. Cite third-party references and identify any separate permissions.
 
 Issue suggestions and small corrections are welcome; explain the observed problem and a reproducible way to check it.

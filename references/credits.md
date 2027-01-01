@@ -1,4 +1,4 @@
-# Sources and acknowledgements / 来源与致谢
+# Sources and Acknowledgements
 
 Ludic Atlas is maintained by **Rhocinda**. The framework, taxonomy, adaptable contracts, validation practices, illustrative cases and checker are independent extensions. The project is AI-assisted; none of its contributors claims to have invented the underlying classic mechanics.
 
@@ -20,4 +20,4 @@ A five-stage experience heuristic (attraction, activation, immersion, voluntary 
 
 V1.4.1: public distribution of the classified 45-entry framework, source attributions, implementation recipes, test counterexamples, and player-facing copy/interaction QA. The structural checker and limited design exercises do not establish game runtime or player enjoyment. See [validation](validation.md) and [public case studies](case-studies.md).
 
-感谢原始卡片作者、公开整理者与独立开发者分享的游戏设计思想。公开版保留编号、抽象契约、反例及验证原则；内部项目溯源不随开源仓库分发。原始图卡及第三方素材未取得再分发授权，不纳入本项目许可。
+v1.4.2: English-first documentation and Chinese reference mirrors; no new mechanic IDs, evidence claims or redistribution permissions.

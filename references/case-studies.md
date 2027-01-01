@@ -1,4 +1,4 @@
-# Illustrative case studies / 虚构应用案例
+# Illustrative Case Studies
 
 These are self-contained design exercises, not disclosures of private games or evidence about existing implementations. All examples are E0 design proposals until tested in an authorized build. Parameter seeds are illustrative; use the actual project's constraints.
 

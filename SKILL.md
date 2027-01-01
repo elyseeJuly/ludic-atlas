@@ -3,9 +3,9 @@ name: game-mechanics-design
 description: Design, implement, improve and audit original game mechanics, core loops, agency, challenge, feedback, progression, replayability and systemic interactions. Use for game concepts, mechanism selection and deduplication, level/economy design, balancing, playable prototypes, playtesting, onboarding, immersion, voluntary return/sharing and game QA (游戏性评估、玩法迭代、核心循环、机制组合、手感调优、游戏难度、实机验收). Provides 20 source-indexed and 25 extended design entries, implementation contracts and evidence-based acceptance. Not for unrelated UI-only or art-only tasks.
 ---
 
-# Ludic Atlas — Game Mechanics Design / 游艺图谱
+# Ludic Atlas — Game Mechanics Design
 
-Design for the intended player experience, not feature count. **规范是下限，不是验收标准。** Working code, beautiful art, narrative volume, scores and engagement metrics do not prove fun. Preserve approved design, accessibility, input, genre, platform, art/physics/export fidelity and engineering constraints. Use original implementations; named games are analytical examples, not templates for copying content, characters, assets, levels or music. A game without variable rewards, combat, scoring or failure can be excellent.
+Design for the intended player experience, not feature count. **Specifications define the floor, not the acceptance standard.** Working code, beautiful art, narrative volume, scores and engagement metrics do not prove fun. Preserve approved design, accessibility, input, genre, platform, art/physics/export fidelity and engineering constraints. Use original implementations; named games are analytical examples, not templates for copying content, characters, assets, levels or music. A game without variable rewards, combat, scoring or failure can be excellent.
 
 ## Resources — read only what the task needs
 
@@ -68,4 +68,4 @@ Run relevant correctness tests and actual input-driven play if possible, includi
 
 Fix blockers/unfairness before secondary rewards. Prioritize impact, confidence and effort. Retest joint interactions and approved quality floors. Deliver decision/implemented change, proof, open risks and next action first. Keep detailed design, parameter and test records in the developer artifact; do not force irrelevant template sections.
 
-Attribution and scope: credits.md. The public V1.4.1 retains the stable M/P IDs and design contracts, with anonymized examples instead of private project evidence. No game runtime or representative player verification is implied.
+Attribution and scope: credits.md. The public v1.4.2 English-first documentation retains the stable M/P IDs and design contracts, with fictional examples instead of private project evidence. English is canonical; Chinese mirrors are supplementary. No game runtime or representative player verification is implied.

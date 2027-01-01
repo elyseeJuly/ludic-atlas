@@ -1,351 +1,353 @@
-# Implementation Recipes / 可执行机制实现配方（V1.4）
+# Implementation Recipes
 
-## 使用契约
+[简体中文](../zh-CN/references/implementation-recipes.md)
 
-本库保留 M01–M20、P01–P25 全部 45 个条目的**原创实现指令**（不代表 45 个独立机制），其设计原则对应 [基础机制库](mechanics-catalogue.md) 与 [项目机制扩展库](portfolio-patterns.md)。不是原作者 AI prompts 的抄录，不是 45 个已运行代码模块。源图提供的示例数值只用作注明来源的参数种子；P 系列按设计契约和当前工程选择参数，不凭空规定具体数值。
+## How to use
 
-- 先读 [职责分类与去重](pattern-taxonomy.md)，盘点已实现/规划的规则，同一规则只创建一个主契约。衍生条目引用父契约并只测试增量；系统或原则是约束/支撑，不能作为新增玩法独立计数。记录难度、认知负荷、已有实现可复用范围。
-- 玩家反馈优先用真实世界变化、动作标签和清晰的结果。按需展示费用、风险、规则与恢复；不要把配方编号、内部事件、验收状态或无意义的解释搬进普通玩家界面。新增或修改界面按 validation.md 的玩家文案与交互门禁复测。
-- 先按 [体验生命周期](player-experience-lifecycle.md) 确定目标和断点，选择最直接的修复；只加载相关配方。允许不选任何新机制。每个项目的设计与美术约束优先，保留已通过验收的质量底线。
-- 默认在**现有项目**中按实际技术栈命名状态、事件、函数、配置、触控/键盘/辅助输入与反馈。下列参数名是语义建议而非强制 API；把实际值、单位、上下界、依据、所有者和调参方法记录到项目。
-- 先检查权威设计、源码、运行与持久化。只在用户要求实现时改代码；设计任务输出契约/方案，不偷偷修改工程。若没有运行环境，明确停在 E0/E1，不声称通过实机。
-- 交付完整可验证闭环，不用孤立演示、硬编码用例或假数据替代真正功能；垂直切片是验证起点，不是完整产品的质量上限。不要削弱精度、美术、物理、导出、性能或可达性换取快速完成。
-- 验收用例是最低必要测试，不等同充分产品验收；另测交互组合、恢复、回归、设备与目标玩家。每条反例是可执行的测试设计（E0），**不是实际测试通过记录**；运行前冻结预期值、容差、事件顺序、失败标准与数据来源，写出可复现夹具。先证实状态转换正确，再证实玩家确实获得目标体验。详情见 [工程与验收](validation.md)。
+This guide contains original implementation instructions for all 45 entries (M01–M20 and P01–P25), not 45 independent mechanics or tested code modules. See the [source patterns](mechanics-catalogue.md) and [extension patterns](portfolio-patterns.md). The original cards' illustrative values are attributed parameter seeds; choose P-series parameters for the actual project.
 
-### 通用前置指令（按需与任意配方拼接）
+- Read the [taxonomy](pattern-taxonomy.md), inventory existing and planned rules, and maintain one primary contract per rule. Derivatives refer to their parent and test only the delta; systems and principles support the implementation, not additional gameplay counts. Record difficulty, cognitive load and opportunities for reuse.
+- Prefer real world changes, meaningful action labels and clear results as feedback. Show costs, risks, rules and recovery when needed. Keep recipe IDs, internal events, test statuses and redundant explanations out of ordinary player UI. Retest changes against the copy and interaction gate in [validation](validation.md).
+- Diagnose the intended experience and bottleneck using the [lifecycle](player-experience-lifecycle.md). Load only relevant recipes; adding no mechanic is a valid decision. Preserve design, art and approved quality baselines.
+- Default to the existing project's technology, events, functions, inputs, assist options and feedback. Parameter names below are suggestions, not mandatory APIs. Define actual values, units, bounds, rationale, ownership and tuning method.
+- Inspect authoritative design, code, runtime and persistence before changing anything. Implement only when requested; for design-only work deliver rules and tests. If there is no runtime access, state E0/E1 limits instead of claiming playable verification.
+- Deliver a complete input-to-outcome-and-recovery loop. Isolated demos, hardcoded cases or fake data cannot replace real functionality. A vertical slice is a validation starting point, not a quality ceiling. Do not trade away fidelity, physics, export, performance or accessibility.
+- Acceptance checks are necessary, not sufficient for a product release. Test interactions, recovery, regression, devices and target players separately. Every counterexample is an E0 proposed test, not a pass record. Freeze expected results, tolerances, ordering, failure criteria and data before running reproducible fixtures. Establish state correctness first, then player experience.
 
-> 以当前工程、玩法目标和用户批准的质量基线为约束，先定位实际规则消费者与存档边界，说明为何该机制适用以及不应改动的范围。写出可运行的输入→状态转换→反馈→下一决策/恢复完整路径；优先复用已有系统，把可调值集中配置。不得引入破坏自主性或现有可玩性的强制流程。实施前列出验收用例和证据要求；完成后报告实际改动、配置、复测范围、观察和未验证项。用户只要设计时不要落地代码。
+### Adaptable preamble
 
-## 目录
+> Given the current project, gameplay goals and approved quality baseline, identify the real consumers of each rule and save boundaries. Explain why this intervention fits and what must not change. Specify an executable input → state transition → feedback → next decision/recovery loop; reuse systems and centralize tuning. Do not introduce compulsory steps that harm autonomy or playability. Define acceptance and evidence before implementation; report actual changes, configuration, regression scope, observations and unverified items. Do not change code for a design-only request.
 
-- M01–M20：风险和选择、技能、节奏、成长、探索、系统（基础源模式）。
-- P01–P25：知识与因果、构造与表达、角色与自治、事务与功能验证（项目归纳模式）。
-- 每条格式：可执行指令 → 参数与边界 → 最低验证 → 关键反例和判定口径。以 ID 精确定位。
+## Index
 
-## 基础机制 M01–M20
+- M01–M20: source-indexed risk, choices, skill, pacing, progression, exploration and systems.
+- P01–P25: extensions covering knowledge, causality, construction, expression, roles, autonomy, transactions and functional validation.
+- Entry format: developer instruction → parameters and bounds → minimum acceptance → counterexample and decision criteria.
 
-### M01 风险与回报
+## Source patterns M01–M20
 
-- **开发指令：** 在同一可达目标前创造一条稳定路线和一条有可读危险的高回报路线。接入现有时间、资源、损伤和失败恢复规则，选择前提示差异，分别结算成功与失手。
-- **参数与边界：** reward_ratio、risk_cost、recovery_cost；原图约 3× 指示例毛奖励比例，不等于净收益比；按净收益与方差校准。
-- **最低验收：** 同起点跑稳健/冒险/失手路径；保守路线可通关，高技能能合理获益；无隐藏代价或支配路线。
-- **反例与判定口径（待运行）：** 用同初态和成对随机场景记录每条路线总收益、失败损失、资源/时间（单位分开，若折算声明效用模型）；在不同风险偏好及技能策略下比较分布。若所有可行状态的净结果和风险均被另一条支配，设计失败；不以 3× 毛奖励通过。
+### M01 Risk and Reward
 
-### M02 见好就收
+- **Developer instruction:** Offer a reliable path and a visibly riskier, better-paying path to the same reachable goal. Integrate time, resources, injury and recovery rules; signal tradeoffs before commitment and resolve success and failure separately.
+- **Parameters and bounds:** reward_ratio, risk_cost, recovery_cost; the source's roughly 3× example is gross reward, not net benefit. Tune net return and variance.
+- **Minimum acceptance:** Test safe, risky and failed routes from the same start. The safe route can succeed; skill can justify taking risk; no hidden cost or universally dominant route.
+- **Counterexample and decision criteria (not run):** From identical starts and paired random scenarios, log total gain, failure loss, resources and time (separate units; declare a utility model if combining them). Compare distributions across risk preferences and skills. If one route dominates net outcome and risk in every relevant feasible state, reject the design; 3× gross reward alone does not pass.
 
-- **开发指令：** 把收益拆为临时待结算与永久已结算两账；每次有效成功按规则扩大临时收益，允许在明确的合法窗口主动落袋；失败只清除该轮约定可损失部分。用原子事件提交、反馈和存档；结算和失败竞争同一尝试版本，预先定义同刻优先级。
-- **参数与边界：** growth_curve、bank_window、pending_cap、loss_scope；倍增仅为可选曲线。
-- **最低验收：** 落袋前后失败、连续点击、重载、边界时机；不能双领或侵蚀已结算价值，继续与落袋均有理由。
-- **反例与判定口径（待运行）：** 夹具 pending=10、banked=20，若先合法落袋再失败应得 30（不另计其他损失）；若先失败后提交应为 20；同刻按声明顺序。断在持久化前后重放相同 ID，余额必须与单次执行相同。
+### M02 Press Your Luck
 
-### M03 连击计量
+- **Developer instruction:** Separate temporary unbanked rewards from permanent banked value. Grow the unbanked stake on valid success; let the player bank during explicit legal windows. Failure clears only the declared loss scope. Commit, feed back and save atomically; banking and failure compete on the same attempt version with declared simultaneous-event priority.
+- **Parameters and bounds:** growth_curve, bank_window, pending_cap, loss_scope; doubling is only one possible curve.
+- **Minimum acceptance:** Fail before and after banking; test repeated inputs, reload and timing boundaries. No double grant or loss of protected banked value; both banking and continuing have valid purposes.
+- **Counterexample and decision criteria (not run):** With pending=10 and banked=20, legal banking then failure yields 30 (excluding other declared losses); failure before banking yields 20. Apply declared priority at equal times. Replay the same ID across persistence interruption; the balance must match single execution.
 
-- **开发指令：** 为有效动作维护连击计数和基于游戏时钟的过期状态；根据有效性/多样性规则更新，反馈连击强度并处理结束；与实际游戏事件、暂停和输入同步。
-- **参数与边界：** streak_window 初试 2s（原图）；valid_action、combo_cap、decay、expiry_policy；按动作节奏重定。
-- **最低验收：** 窗口前/等于/后、暂停恢复、多事件同帧、无效刷取、不同帧率；计量与行动反馈一致。
-- **反例与判定口径（待运行）：** 设窗口 W、端点闭开规则及权威时钟；测试 t_last+W−ε、t_last+W、t_last+W+ε，暂停时钟、同一动作重发与无效动作。预期计数从规则计算，而非读取 HUD；若简单刷取支配有效演奏/战斗则体验假设失败。
+### M03 The Combo Meter
 
-### M04 精准时机
+- **Developer instruction:** Track streaks of valid actions with expiry based on the authoritative game clock. Update by validity/diversity rules, communicate combo strength and handle termination. Synchronize gameplay events, pauses and input.
+- **Parameters and bounds:** streak_window, source seed 2s; valid_action, combo_cap, decay, expiry_policy. Retune to action cadence.
+- **Minimum acceptance:** Before, exactly at and after window boundary; pause/resume, multiple events in one frame, invalid farming and different frame rates. Counts and action feedback agree.
+- **Counterexample and decision criteria (not run):** Define W, endpoint inclusivity and clock. Test t_last+W−ε, t_last+W and t_last+W+ε, suspended clock, replayed action and invalid action. Derive expected count from rules, not HUD. If trivial farming dominates meaningful performance, the experience hypothesis fails.
 
-- **开发指令：** 把主动作映射到权威参考时点；在一般有效区间内划分精准区间，以可见可听线索和真实动作效果分级反馈；接入校准、辅助、暂停和实际输入，不替换既有动作。
-- **参数与边界：** perfect_width_ms 初试 80–120ms（总宽度，原图），early/late、latency_offset、grade_effect；3× 只适合某些效果。
-- **最低验收：** 以边界时间戳、实际输入、不同延迟和帧率验证；普通成功保留，辅助可用，判定与视听对齐。
-- **反例与判定口径（待运行）：** 指定全宽 W、左右半宽/边界及输入事件到参考时钟的转换（ms）；例 W=100ms 且对称时为 ±50ms，而不是 ±100ms。重放相同带时间戳输入跨帧率/设备配置，判断应在测量容差内一致；用实际输入测端到端延迟，校准不掩盖反馈错位。
+### M04 Perfect Timing
 
-### M05 三选一成长
+- **Developer instruction:** Map the primary action to an authoritative reference time; within a normal valid interval distinguish a tighter timing window. Grade actual action outcomes with readable visual/audio cues, calibration, assist settings and pause/input integration. Preserve the existing action.
+- **Parameters and bounds:** perfect_width_ms source seed 80–120ms total width; early/late, latency_offset, grade_effect. A 3× effect is suitable only in some contexts.
+- **Minimum acceptance:** Test boundary timestamps, real input, varying latency and frame rates. Normal success remains meaningful, assists work, and judgement matches audiovisual cues.
+- **Counterexample and decision criteria (not run):** Define total W, left/right half widths and boundary semantics, and convert input timestamp to reference clock (ms). Symmetric W=100ms means ±50ms, not ±100ms. Replay identical timestamped inputs across frame rates/devices within measurement tolerance; measure end-to-end latency with real inputs, not calibration as a cover for desynchronized feedback.
 
-- **开发指令：** 建立有资格谓词且功能不同的升级池；在安全结算节点生成小组选择，预览效果与取舍，确认仅采纳一项并接入实际行为，存档保存未决提议。
-- **参数与边界：** offer_count 可从 3 起试；eligibility、weights、duplicate_policy、skip_policy。
-- **最低验收：** 池枯竭、同类/冲突选择、重复确认、重载，比较不同环境下的构筑；没有固定最佳或伪选择。
-- **反例与判定口径（待运行）：** 冻结提议 RNG、候选资格、稀缺池不足时降级；对提交同 ID 重发必须只增加一个升级，跳过不可偷偷扣资源。用相同起点及不同情境比较可见提议与后续实际能力；只换名称/倍率且始终同一最优不支持有意义互斥选择。
+### M05 Pick One of Three
 
-### M06 协同增益
+- **Developer instruction:** Create a pool of functionally distinct upgrades with eligibility predicates. Present a small choice group at a safe decision point; preview effects/tradeoffs, accept exactly one selection and apply it to actual behavior. Persist pending offers.
+- **Parameters and bounds:** offer_count can start at 3; eligibility, weights, duplicate_policy, skip_policy.
+- **Minimum acceptance:** Exhausted pool, same-type/conflicting choices, repeated confirmation and reload; compare builds across contexts. No fixed best option or false choice.
+- **Counterexample and decision criteria (not run):** Freeze offer RNG and candidate eligibility; define fallback when the pool is scarce. Repeated submission of the same ID grants one upgrade only; skipping cannot silently deduct resources. Compare visible offers and actual later capabilities under identical starts and differing contexts. Renaming or changing a multiplier with one permanently optimal choice does not establish meaningful exclusivity.
 
-- **开发指令：** 把现有能力赋予语义标签与明确触发规则，先实现单项效果，再让相容标签在指定事件中改变彼此；规定修饰顺序、叠加、链式预算、反馈和持久性。
-- **参数与边界：** tags_per_item、cross_tag_fraction；原图 1–2 标签/约 1/3 响应其他标签仅作种子；chain_cap、stack_policy。
-- **最低验收：** 基线/各单项/组合对照、仅对宣称可交换的规则做顺序置换；其余验证规定顺序、重复触发、极端叠加；有意外有趣功能且无无限经济/循环。
-- **反例与判定口径（待运行）：** 声明哪些修饰可交换、哪些必须排序、同事件重入与循环终止；固定初态比 B、A、C、AC，数值交互项 AC−A−C+B 仅适用于同单位同条件标量。超链预算/重入不得静默复制收益；动作变化另测可用动词和轨迹。
+### M06 Synergy
 
-### M07 克制关系
+- **Developer instruction:** Give existing abilities semantic tags and specific triggers. Implement individual effects first, then let compatible tags modify one another during declared events. Specify order, stacking, chain budget, feedback and persistence.
+- **Parameters and bounds:** tags_per_item, cross_tag_fraction; source seeds 1–2 tags and about 1/3 cross-tag responses; chain_cap, stack_policy.
+- **Minimum acceptance:** Baseline, individual effects and combined effects; permute only rules claimed commutative, otherwise verify declared order, repetition and extreme stacks. Interesting functional effects without unbounded economy or loops.
+- **Counterexample and decision criteria (not run):** Declare which modifiers commute, which require order, same-event reentrancy and termination. Compare B, A, C, AC from a fixed start; AC−A−C+B applies only to same-unit, same-condition scalar values. Exceeding chain budget or reentrancy cannot silently duplicate rewards. Check changed action verbs and trajectories independently.
 
-- **开发指令：** 建立具有不同强项的实体或策略及公开交互矩阵，安排至少两个具有不同情境的遭遇；给劣势方切换、定位或间接应对的真实机会，明确反馈而非仅颜色编码。
-- **参数与边界：** type_count 初试 3；counter_strength、switch_cost、mix_ratio；硬克可改软克。
-- **最低验收：** 逐对与混合场景、没有克制装备的路径；不存在万能方案或在开局就不可逆输局。
-- **反例与判定口径（待运行）：** 定义克制强度单位、条件及换位成本，矩阵逐行列验证；以相同资源与技能策略测试混合对手和无克制装备。若无合法响应或某策略在目标情境集合恒优，记录反例而非强行保证任何设计完全对称。
+### M07 Hard Counters
 
-### M08 一源多用
+- **Developer instruction:** Build entities or strategies with differing strengths and a readable interaction matrix; arrange at least two differently constrained encounters. Give disadvantaged players real opportunities to switch, reposition or counter indirectly. Use feedback beyond color coding.
+- **Parameters and bounds:** type_count seed 3; counter_strength, switch_cost, mix_ratio. Hard counters may instead be soft.
+- **Minimum acceptance:** Pairwise and mixed encounters, including lack of counter equipment. No universal strategy or irrevocable loss at entry.
+- **Counterexample and decision criteria (not run):** Define strength units, conditions and switching cost, validate matrix rows/columns, test mixed opponents and missing equipment with comparable resources and skill policies. Record if there is no legal response or a strategy always wins in target contexts; do not require every design to be perfectly symmetric.
 
-- **开发指令：** 把两类实际需要绑定同一可观测有限资源；接入现有事件产生、消耗、容量、优先级及恢复；清楚展示机会成本与不足时的合法行动。
-- **参数与边界：** capacity、earn_rate、cost_A/B、fallback；按典型循环的收支而非固定伤害值设定。
-- **最低验收：** 两项支出均有合理时机；零资源、上限、同帧竞争、失败重载、长时模拟守恒且无软锁。
-- **反例与判定口径（待运行）：** 按事件逐笔核对期末=期初+收入−支出±明示调整（容量溢出另记）；两个消费者竞争最后一份余额仅合法者成功。测试各用途在至少两个情境下有机会成本，零库存存在合规恢复/结束；若任一用途永远更优需重评。
+### M08 One Resource, Two Uses
 
-### M09 危险预告
+- **Developer instruction:** Bind two real needs to one observable limited resource. Integrate production, consumption, capacity, priority and recovery with existing events. Show opportunity cost and legal options when funds run short.
+- **Parameters and bounds:** capacity, earn_rate, cost_A/B, fallback; tune against typical loop income/expenditure, not fixed damage.
+- **Minimum acceptance:** Both expenditures have legitimate uses; zero and full stock, same-frame contention, failure, reload, long simulation conserve stock without softlock.
+- **Counterexample and decision criteria (not run):** Reconcile each event: ending=beginning+income−spending±declared adjustments (record overflow separately). If two consumers contend for the last balance, only the valid one succeeds. Demonstrate opportunity cost across at least two contexts and legal recovery or completion at zero stock; reconsider if either use is always best.
 
-- **开发指令：** 为危险行动定义预告、有效影响、恢复三阶段，反馈从同一状态机派生，提供可用的响应窗口和可区别信号，校准碰撞、动画和实际交互。
-- **参数与边界：** windup_s 原图约 0.6s；strike/recovery、reaction_margin、cue_variants；按输入与可达性调整。
-- **最低验收：** 边界命中、遮挡、多危险重叠、首遇和复遇，预告不晚于实际影响，至少一种可实现应对。
-- **反例与判定口径（待运行）：** 从玩家首次实际可感知线索到最晚可响应输入的净时间，扣除测得设备/渲染/输入与动作前置；用遮挡、听觉替代、最慢支持配置验证。状态机 strike 与物理/动画一致，预告不可事后补播；若合法响应窗口不存在则失败。
+### M09 Telegraphed Danger
 
-### M10 短时力量反转
+- **Developer instruction:** Define windup, active impact and recovery states for danger. Derive cues from the same state machine, offer distinguishable signals and a usable response window, and align collision, animation and interaction.
+- **Parameters and bounds:** windup_s source seed about 0.6s; strike/recovery, reaction_margin, cue_variants; adapt to input and accessibility.
+- **Minimum acceptance:** Boundary hits, occlusion, overlapping hazards, first and repeated exposure; cues precede actual impact, with at least one achievable response.
+- **Counterexample and decision criteria (not run):** Measure net time from earliest actually perceptible cue to latest actionable input, accounting for measured device/render/input latency and action startup. Test occlusion, alternate auditory cues and slowest supported setup. Strike state must agree with physics/animation; no post-hoc telegraph. Fail if no legal response window exists.
 
-- **开发指令：** 在受限状态与短暂能力改变之间建立有明确获取条件的转换；改变实际行动权限或系统响应，显示结束预告；处理取消、重复获取、暂停与清理。
-- **参数与边界：** duration_s 初试 10s、warn_s 3s（原图）；rarity、refresh/stack、expiry_fallback。
-- **最低验收：** 从获取到结束完整循环；叠加、读档、暂停、失效瞬间无残留状态或无解后果，常态本身仍值得玩。
-- **反例与判定口径（待运行）：** 在获取和过期同刻、刷新或换装时按声明优先级测试；对比过期前后权限集合及有效状态，不得残留能力或卡在不可达处。若能力仅乘伤害、无目标体验差异，作为数值变体；记录常态行动可用性。
+### M10 The Power Spike
 
-### M11 追赶机制
+- **Developer instruction:** Transition between a restricted state and temporary changed abilities under explicit acquisition conditions. Change actual action permissions or system response, signal expiration, handle cancellation, repeated acquisition, pause and cleanup.
+- **Parameters and bounds:** duration_s seed 10s, warn_s 3s (source); rarity, refresh/stack, expiry_fallback.
+- **Minimum acceptance:** Complete acquisition-to-expiry loop. Stacking, reload, pause and expiry must leave no stale permissions or unsolvable state; normal play remains worthwhile.
+- **Counterexample and decision criteria (not run):** Test pickup and expiry at equal timestamps, refresh and equipment changes by declared priority; compare permissions and state before and after expiry. No stale powers or inaccessible trap. If only damage multiplier changes without experience impact, classify as numeric variant; log normal-action availability.
 
-- **开发指令：** 仅在适合的竞争模式中按有意义的差距提供临时、可读且有上限的可使用机会；随着接近自然退出，不直接替玩家取胜；提供禁用/独立规则的竞技模式。
-- **参数与边界：** gap_metric、curve、max_assist、zero_gap、cooldown；先依据策略模拟。
-- **最低验收：** 领先/落后/相近、反复跨阈值、故意落后；帮助提升机会不保证胜利，领先仍值得。
-- **反例与判定口径（待运行）：** 用距离/分数差定义方向、单位、最大辅助、迟滞和撤销点；比较不辅助/辅助的同起点、故意落后再追赶、反复跨阈值。验证机会曲线非保证结果；若故意输比正常领先更有利或切换抖动则失败。
+### M11 The Comeback
 
-### M12 收缩行动空间
+- **Developer instruction:** In appropriate competitive modes, offer temporary visible, capped opportunity proportional to meaningful deficit. Taper when catching up; do not win for the player. Provide disabled or separately specified competitive rules.
+- **Parameters and bounds:** gap_metric, curve, max_assist, zero_gap, cooldown; start with strategy simulation.
+- **Minimum acceptance:** Leading, trailing and close states, oscillating thresholds and intentional underperformance. Help improves chances without guaranteeing victory; leading still matters.
+- **Counterexample and decision criteria (not run):** Define metric direction, units, maximum assistance, hysteresis and removal point. Compare same starting states with/without help, intentional trailing then recovery, repeated threshold crossings. Ensure opportunity curve does not guarantee outcomes. Fail if deliberately losing beats legitimate leading or switching chatters.
 
-- **开发指令：** 把可用区域或机会预算设计为清晰阶段；每次缩减提前提供下一状态和到达路线，按最慢合法能力验证可达，保留合理结尾决策。
-- **参数与边界：** stage_count 初试 5、notice_s 30（原图）；shrink_rate、travel_margin、penalty_curve。
-- **最低验收：** 多初态/移动能力/阻挡、预告边界、同步和终局；不能因无可达安全区而必败。不用于与缓慢悠闲探索冲突的模式。
-- **反例与判定口径（待运行）：** 每阶段验证实际导航路径时间+反应/准备预算不超过可用时间，区分障碍、能力差与真实风险；无可达路线且不是明示设计的失败条件即缺陷。测公告/边界更新一致，检测终局循环及长时拖延，允许不适用的休闲模式。
+### M12 The Closing Space
 
-### M13 真实的接近成功
+- **Developer instruction:** Stage the shrinking usable area or opportunity budget. Announce each next state and route ahead of contraction; verify reachability using slowest legal capability and retain meaningful endgame choices.
+- **Parameters and bounds:** stage_count seed 5, notice_s 30 (source); shrink_rate, travel_margin, penalty_curve.
+- **Minimum acceptance:** Different initial states, mobility and obstructions; announcement boundaries, synchronization and ending. No unavoidable loss due to unreachable safe area. Omit if contrary to relaxed exploration.
+- **Counterexample and decision criteria (not run):** For each stage verify actual path time plus reaction/preparation budget fits available time, separating obstacles, mobility differences and intended risk. Unreachable routes outside explicitly declared failure conditions are defects. Compare announcements and boundary updates; check endless endgame or stalling.
 
-- **开发指令：** 从实际尝试记录读取进展，显示本次与可比个人最佳、明确目标；非线性目标使用真实里程碑，不生成虚假进度。提供重试、查看原因或退出。
-- **参数与边界：** progress_metric、goal_denominator、record_version、comparison_mode。
-- **最低验收：** 早/晚失败、非线性路径、旧版本记录、实际达成；反馈与状态一致，不夸大接近程度或强迫重试。
-- **反例与判定口径（待运行）：** 定义目标进度单位、基准版本与不等权里程碑；从实际轨迹回算显示值，分支不可比时显示不同里程碑而非伪百分比。失败在 10% 的夹具不得显示 90%；本次/个人最佳更新顺序明确，可直接退出。
+### M13 So Close
 
-### M14 低摩擦重试
+- **Developer instruction:** Use actual attempt records to show current progress, comparable personal best and goal. Use real milestones for nonlinear goals, never fabricated progress; offer retry, cause review or exit.
+- **Parameters and bounds:** progress_metric, goal_denominator, record_version, comparison_mode.
+- **Minimum acceptance:** Early/late failure, nonlinear paths, old-version records and actual success; honest feedback, no coercive retry.
+- **Counterexample and decision criteria (not run):** Define progress units, reference version and unequally weighted milestones. Recompute display from actual trace; show distinct milestones rather than false percentages across incomparable branches. A 10% fixture cannot display 90%. Define personal-best update order; exit is available.
 
-- **开发指令：** 定义单次尝试的状态边界，并在安全失败点一键重置运行时；保留明确允许的元进展，清除瞬态输入、对象、计时、声画及订阅，重返可操作状态而非只回到画面。
-- **参数与边界：** retry_latency，原图 <1s 作目标候选；snapshot_fields、seed_policy、meta_whitelist。
-- **最低验收：** 重复重试及中途连按，比较初始状态/资源、监听器和内存；实测恢复可操作时延，保留退出。
-- **反例与判定口径（待运行）：** 测玩家触发重试至下一次有效输入可被接收的时间（ms），另记死亡动画/菜单等待，不只测首帧；重复 N 次含异步旧事件，比较权威状态哈希（排除明示保留字段）和活跃订阅数。既得持久后果不得被重置，失败即停。
+### M14 Instant Retry
 
-### M15 非付费惊喜奖励
+- **Developer instruction:** Define attempt boundary and allow one-action reset at a safe failure point. Preserve explicitly allowed meta-progress and clear transient input, objects, timers, audio/visual state and subscriptions. Return to accepting input, not merely showing the scene.
+- **Parameters and bounds:** retry_latency, source seed <1s as a candidate; snapshot_fields, seed_policy, meta_whitelist.
+- **Minimum acceptance:** Repeated retries and inputs mid-transition; compare starting state, resources, listeners and memory. Measure time to playable input and preserve exit.
+- **Counterexample and decision criteria (not run):** Measure retry input to next accepted valid input (ms); separately record death animation/menu wait, not just first frame. Repeat N cycles with stale async events; compare authoritative state hashes excluding declared persistent fields and active subscriptions. Persistent consequences must survive resets; stop retries on detected failure.
 
-- **开发指令：** 只在有真实探索或正常玩法价值时，为玩家挣得的成果设计已说明的基础与可选惊喜；结果独立于揭示动效，持久记录发放、重复项和保护逻辑，揭示可跳过。
-- **参数与边界：** base_probability 原图 5%、guarantee_by 30（包含第 30 次）、reveal_s 2 均仅作种子；budget、pity_reset、duplicate_policy。
-- **最低验收：** 固定种子和分布抽样、连续极端结果、重载、跳过；无真实货币购买机会、虚假近失或关键进度必须靠运气。
-- **反例与判定口径（待运行）：** 规定基础独立概率 p、保护计数、重置、固定第 N 次保证；如前 N−1 次未中则第 N 次必出，实际长期稀有率不等于 p。用受控 RNG 验证边界、重载和原子发放；独立周期估算分布及不确定性，记录正常玩法价值及可跳过揭示。
+### M15 The Surprise Reward
 
-### M16 与自己的记录竞争
+- **Developer instruction:** Only when exploration or normal play is valuable, provide a declared base reward and optional surprise for earned outcomes. Results are independent of reveal animation; persist grants, duplicates and protection logic. Reveal is skippable.
+- **Parameters and bounds:** base_probability source seed 5%, guarantee_by 30 (including the 30th), reveal_s 2; budget, pity_reset, duplicate_policy.
+- **Minimum acceptance:** Seeded runs, sampled distributions, streak extremes, reload and skip. No real-money chances, false near-misses or essential progress dependent on luck.
+- **Counterexample and decision criteria (not run):** Define independent base p, protection counter, reset and forced Nth grant. If the first N−1 miss, Nth succeeds; effective long-run rare frequency is not p. Use controlled RNG for boundaries, reload and atomic grants; estimate distribution and uncertainty from independent cycles. Verify base gameplay value and optional reveal.
 
-- **开发指令：** 在相同版本、模式和条件下记录可比的个人最佳尝试；非碰撞、不影响真实状态地回放，基于实际进度/里程碑算差距；可关闭、删除或不参与。
-- **参数与边界：** sample_hz 初试 20（原图，仅回放采样率）；interpolation、progress_key、version_key、format_limit；计时基于实际权威事件而非姿态插值。
-- **最低验收：** 不同帧率、分支路线、损坏/不兼容纪录、个人最佳替换、领先符号正确；不干扰正常输入。
-- **反例与判定口径（待运行）：** 回放样本是展示，使用相同版本/路线/规则下真实起终点或可比检查点时间算差；分支进度无对应点时不显示伪差距。以同一日志在不同帧率回放，记录误差与插值容差；鬼影不修改真实碰撞或排行。
+### M16 Race Your Ghost
 
-### M17 有线索的捷径
+- **Developer instruction:** Record comparable personal bests under the same version, mode and conditions. Replay without collision or influence on real state; compute gaps from actual progress/milestones. Allow disable, deletion or nonparticipation.
+- **Parameters and bounds:** sample_hz source seed 20 (visual replay only); interpolation, progress_key, version_key, format_limit; timing uses authoritative events, not pose interpolation.
+- **Minimum acceptance:** Different frame rates, branching routes, corrupt/incompatible records, best replacement and lead sign; no interference with input.
+- **Counterexample and decision criteria (not run):** Samples are presentation. Use comparable actual start/end or checkpoint times under identical route/version/rules. No false gaps when branch progress has no corresponding point. Replay the same log at varied frame rates with documented interpolation tolerance; ghost cannot affect real collisions or ranking.
 
-- **开发指令：** 将主路线和可发现的替代路线连接同一有效目标；设计能被观察推得的线索、执行条件、真实节省和受保护的必要状态，不写死为唯一解。
-- **参数与边界：** time_saving 10–15% 原图种子；clue_strength、execution_cost、reachability。
-- **最低验收：** 无提示首次观察/熟练路线、失手重返、状态标志；主路仍完整，不能跨过不可跳过的必要教学/状态。
-- **反例与判定口径（待运行）：** 同起终点按相同能力计算完整路线实际耗时/代价，失败回程也纳入；分别列出地图可达、状态必要条件与发现线索。若捷径绕过必要状态、主路被隐性惩罚或线索只能靠外部攻略，重审而非只满足 10–15%。
+### M17 The Hidden Shortcut
 
-### M18 张弛节律
+- **Developer instruction:** Connect the main route and a discoverable alternative to the same valid goal. Supply inferable environmental clues, execution requirements, real savings and protected mandatory state; do not hardcode a sole solution.
+- **Parameters and bounds:** time_saving source seed 10–15%; clue_strength, execution_cost, reachability.
+- **Minimum acceptance:** First exploration without hints, practiced route, failure recovery and progression flags. Main path remains complete; essential teaching/state cannot be skipped.
+- **Counterexample and decision criteria (not run):** Measure full route time/cost for identical start/end and abilities, including failed return travel; distinguish map reachability, required state and discovery clues. If shortcuts bypass essential state, main path is silently penalized or clues require external guides, reconsider rather than merely matching 10–15%.
 
-- **开发指令：** 绘制强度曲线，选择几个真实行动峰和自主休息段；强度由认知、动作、情绪及风险定义，安静阶段不暗塞强制任务；接入暂停、退出与可选跳过。
-- **参数与边界：** rest_s 原图 20–30s（冲突游戏例）；peak_length、intensity、rest_choice；不要求每次峰更高。
-- **最低验收：** 录完整会话的强度和休息，确认实际无干扰、体感不疲劳、没有空等或拖时；与目标风格比较。
-- **反例与判定口径（待运行）：** 先定义与目标类型有关的强度观察项（动作负荷、危险、认知、情绪自报分开）及比较会话；真实休息没有必做项。用可停/可停留路径对照同内容无休息版本；不将高峰必须逐次升高、停留时长更长作为成功。
+### M18 Tension and Release
 
-### M19 能力解锁世界
+- **Developer instruction:** Sketch intensity over time with real action peaks and voluntary rest. Define intensity through cognitive, motor, emotional and risk load. Do not sneak mandatory tasks into quiet periods; support pause, exit and optional skip.
+- **Parameters and bounds:** rest_s source seed 20–30s (conflict-game example); peak_length, intensity, rest_choice. Peaks need not always increase.
+- **Minimum acceptance:** Record full-session intensity and rest, check actual interruptions, fatigue, empty waiting and padding against the target style.
+- **Counterexample and decision criteria (not run):** Define genre-relevant observed intensity measures separately (motor, danger, cognition, emotional self-report) and comparable sessions. Real rest has no compulsory task. Compare identical content with voluntary stopping/staying versus no rest. Do not treat ever-rising peaks or longer dwell as success.
 
-- **开发指令：** 先安排可见但当前能力不足的机会，获得可复用工具后在常规玩法练习，再让已知/新地点以相同能力规则开放；保留其他合理解与记忆线索。
-- **参数与边界：** capability_predicates、contexts；原图 3 个地点仅为起始样本；acquisition、rediscovery。
-- **最低验收：** 一个新旧场景、普通使用、非预期合法方案、读档和边界可达；不把工具退化成一次性钥匙。
-- **反例与判定口径（待运行）：** 权限矩阵写能力取得前/后×旧/新/普通场景，均由同一能力谓词检查；合法替代解不得被脚本旗标挡住。若工具只开一扇门或者获得后无普通用途，不支持该能力型成长；不要把玩家已知规则当作必须解锁的物品。
+### M19 Tools That Open the World
 
-### M20 系统涌现
+- **Developer instruction:** Reveal visible opportunities beyond current abilities; after acquiring a reusable tool, practice it in ordinary gameplay and open known/new locations under the same capability rule. Preserve reasonable alternative solutions and memory cues.
+- **Parameters and bounds:** capability_predicates, contexts; three locations in the source are only an initial example; acquisition, rediscovery.
+- **Minimum acceptance:** Old and new locations, ordinary tool use, unexpected legal solutions, reload and boundary reachability. Avoid a one-use key disguised as a tool.
+- **Counterexample and decision criteria (not run):** Test permission matrix (before/after acquisition × old/new/ordinary contexts) using one capability predicate. Valid alternatives cannot be blocked by scripted flags. If the tool opens one door or has no normal utility it fails this progression hypothesis. Do not turn learned rules into required unlock items.
 
-- **开发指令：** 选若干现有对象属性，建立跨场景可复用的交互规则与因果事件图；定义边界、优先级、传播、停止和可读反馈，构造可由同样规则产生的不同合法解。
-- **参数与边界：** rule_priority、scope、event_budget、repeat_policy；每新元素至少两条有意义连接仅为原图启发。
-- **最低验收：** 逐对和三级以上链式、顺序冲突、重入、未编排新场景；保留公平创意而修复失控/资源复制。
-- **反例与判定口径（待运行）：** 定义规则表 read/write/优先级/终止预算及冲突解析；运行逐对、循环、同时触发、跨场景与新增组合，预期可计算。事件截断必须记录/按政策收敛；若必须为每个解写特例则不能声称涌现。
+### M20 Systems That Collide
 
-## 项目扩展模式与质量约束 P01–P25
+- **Developer instruction:** Select existing object properties; define reusable interactions across scenes and a causal event graph. Specify boundaries, priorities, propagation, termination and readable feedback. Build different legitimate solutions produced by the same rules.
+- **Parameters and bounds:** rule_priority, scope, event_budget, repeat_policy. The source suggestion of at least two meaningful connections for a new element is a heuristic.
+- **Minimum acceptance:** Pairwise and chains of three or more effects, order conflicts, reentrancy and novel unscripted situations. Preserve fair creative solutions, fix runaway effects and resource duplication.
+- **Counterexample and decision criteria (not run):** Record rule read/write sets, priority and termination budget; test pairwise interactions, cycles, simultaneous triggers, cross-scene consistency and new combinations with computable expected outputs. Budget truncation must be logged and converge under declared policy; if every solution requires special scripting, do not claim emergence.
 
-### P01 知情即成长
+## Extension patterns and quality constraints P01–P25
 
-- **开发指令：** 让玩家在能力不变时凭规则理解改善至少一种可复用行动或策略；如需要证据日志则用 P02 分开记录观察/推断/证据支持；先给可比较的情境，再给尝试和反馈，不靠等级锁强制阅读。
-- **参数与边界：** reusable_decision、observable_cue、transfer_context；可选 knowledge_state 仅为系统记录，非心理理解的测量。
-- **最低验收：** 新手/已理解者同场景、没有图鉴点击也能用规则、错误推断可纠正；实际决策有差异。
-- **反例与判定口径（待运行）：** 固定角色权限、装备、起始状态；对比已知规则和未知的玩家在未见过的新情境的行动。直接利用规则无需先点图鉴/设置剧情旗标才是知识型进展；自动日志不能证明理解，迁移需 E4。
+### P01 Knowledge as Progression
 
-### P02 事实与认知双轨
+- **Developer instruction:** Let understanding a rule improve at least one reusable action or strategy without changing character capabilities. Use P02 to distinguish observations, inferences and supporting evidence if a journal is needed. Provide comparable situations, experimentation and feedback before requiring transfer; avoid level gates that force reading.
+- **Parameters and bounds:** reusable_decision, observable_cue, transfer_context; optional knowledge_state records system information, not actual understanding.
+- **Minimum acceptance:** Novice and knowledgeable players face the same situation; rules work without opening an encyclopedia; mistaken inferences can be corrected; decisions differ.
+- **Counterexample and decision criteria (not run):** Hold permissions, equipment and initial state fixed; compare actions of players familiar and unfamiliar with the rule in an unseen context. Knowledge progression requires direct application without a journal click or quest flag. Automatic records do not prove understanding; transfer requires E4.
 
-- **开发指令：** 分别建模客观世界状态和玩家可知状态；观察写证据而非改写事实；允许不同渠道揭露同一事实，标出处、已知、不确定及许可行动。
-- **参数与边界：** world_id、evidence_id/source、knowledge_scope、conflict_policy。
-- **最低验收：** 相同世界两个存档不同已知条件、错误证词、新证据和重载；未知不等于无，事实保持一致。
-- **反例与判定口径（待运行）：** 构造事实 F、相互矛盾的两来源报告和权限 A/B；观察只更新各自证据，多主体隔离；纠错不得重写 F，存读档还原置信来源与可见性。若事实与证据一致但玩家无信息选择差异，只归系统支持。
+### P02 Separate World State from Player Knowledge
 
-### P03 可证伪的观察任务
+- **Developer instruction:** Model objective world state separately from what each player can know. Observations add evidence rather than change facts. Multiple channels may reveal the same fact; record provenance, known and uncertain information, and authorized actions.
+- **Parameters and bounds:** world_id, evidence_id/source, knowledge_scope, conflict_policy.
+- **Minimum acceptance:** Two saves of the same world with different knowledge, false testimony, new evidence and reload; unknown is not absent, and facts remain consistent.
+- **Counterexample and decision criteria (not run):** Construct fact F, contradictory reports and permissions A/B. Observation updates only the respective evidence; isolate agents. Correction must not rewrite F; reload preserves confidence, provenance and visibility. If information never changes player choices, classify as system support.
 
-- **开发指令：** 设计至少两个合理竞争解释及能区别它们的观察条件；实现能改变采样/测量的真实操作、对照结果、无效与未探测区分及可修订结论。
-- **参数与边界：** hypothesis_set、measurement_validity、sample_condition、independence_rule。
-- **最低验收：** 至少一项检验能区分假设；无效/阴性/不确定不同，重复同记录不能冒充独立证据。
-- **反例与判定口径（待运行）：** 先列假设 H1/H2、各观测条件的预期分布/区分阈值、噪声和干扰因素；控制无关变量、来源相关性、测量单位/误差；同一数据重复不算独立样本；同一标本在不同条件下的配对对照可以鉴别假设，但不是两个独立标本。若两假设在所有可用观测下不可区分，或无效测量被当阴性，设计失败；若证据不足允许不确定结论。
+### P03 Falsifiable Observation Tasks
 
-### P04 物件传记与持久记忆
+- **Developer instruction:** Provide at least two plausible competing explanations and observation conditions that distinguish them. Implement actions that genuinely change sampling or measurement, comparative results, distinct invalid and undetected outcomes, and revisable conclusions.
+- **Parameters and bounds:** hypothesis_set, measurement_validity, sample_condition, independence_rule.
+- **Minimum acceptance:** At least one test distinguishes the hypotheses; invalid, negative and uncertain outcomes differ; duplicate records are not independent evidence.
+- **Counterexample and decision criteria (not run):** Specify H1/H2, expected distributions or discrimination thresholds, noise and confounders. Control irrelevant variables, source dependence, units and error. Paired measurements of one specimen under different conditions may distinguish hypotheses but are not two independent specimens. If all available observations are indistinguishable or invalid measurements count as negative, the design fails. Permit uncertainty when evidence is insufficient.
 
-- **开发指令：** 赋予对象稳定 ID 与语义重要事件履历，产生、检查、交换、修复、丢失接入统一事件记录；区别可交易实体/库存与不可替代的个人记录，支持查阅与版本迁移。
-- **参数与边界：** object_id、event_schema、journal_retention、ownership_boundary。
-- **最低验收：** 转手/售出/修理/同名对象/保存恢复；历程不串号，不重复记账，删除遵循明确契约。
-- **反例与判定口径（待运行）：** 固定两个同名对象 A/B 与唯一事件序号，转手、修理、合并/拆分时说明身份继承；重放事件不能复制库存或历史。验证历史是否影响可见处置/价值；纯装饰日志不得声称新增机制。
+### P04 Object Biography and Persistent Memory
 
-### P05 因果重演与反事实
+- **Developer instruction:** Give objects stable IDs and meaningful event histories. Route creation, inspection, exchange, repair and loss through a shared event record. Distinguish tradable entities/inventory from irreplaceable personal records; support inspection and version migration.
+- **Parameters and bounds:** object_id, event_schema, journal_retention, ownership_boundary.
+- **Minimum acceptance:** Transfer, sale, repair, identical names and save/restore; histories do not cross identities or duplicate accounting; deletion follows a defined contract.
+- **Counterexample and decision criteria (not run):** Use two identically named objects A/B and unique event IDs; specify identity inheritance for transfer, repair, merging and splitting. Replaying events must not duplicate stock or history. Check whether history changes visible disposition or value; decorative logs alone are not a new mechanic.
 
-- **开发指令：** 从同一可复现初态记录决定、依赖事件、外生输入及随机流；明确随分支重算的内生事件和保持不变的外生事件，定义真实分支和反事实预览；改变一项决策后重新结算因果差异，可以仅提供只读反事实预览与退出；只有批准允许真实分支提交时，才定义确认、回滚界限与防重复收益。
-- **参数与边界：** snapshot_id、event_seq、RNG_stream/version、exogenous_inputs、branch_scope、commit/replay_policy；单 seed 不保证可复现。
-- **最低验收：** 单一决策变化产生下游差异；预览不污染真实状态，重演不重复创造资源，重载可复现。
-- **反例与判定口径（待运行）：** 冻结快照、版本、时间基准、外生输入、各 RNG 流及事件顺序；原分支重演应等价（物理容差明示），仅改指定决定时重算内生链；外生不同则不是严格反事实。预览分支隔离 IO、奖励、存档和网络副作用；只读模式断言无提交能力；如允许真实提交，明确提交冲突、回滚及不可逆边界。
+### P05 Causal Replay and Counterfactuals
 
-### P06 世界对动作作出可见响应
+- **Developer instruction:** Record decisions, dependent events, exogenous inputs and random streams from a reproducible initial state. Distinguish endogenous events recomputed on a branch from unchanged exogenous events, and real branches from counterfactual previews. Change one decision and recompute causal differences. Read-only previews with exit are sufficient; only if actual branch commitment is authorized, define confirmation, rollback limits and protections against duplicate rewards.
+- **Parameters and bounds:** snapshot_id, event_seq, RNG_stream/version, exogenous_inputs, branch_scope, commit/replay_policy; a single seed does not guarantee reproducibility.
+- **Minimum acceptance:** Changing one decision yields downstream differences; previews cannot contaminate the actual state, replay cannot duplicate resources, and reload reproduces the outcome.
+- **Counterexample and decision criteria (not run):** Freeze snapshot, version, timebase, external inputs, RNG streams and event order; original replay must be equivalent within stated physical tolerance. Change only the specified decision and recompute endogenous events; different external inputs invalidate a strict counterfactual. Isolate preview I/O, rewards, saves and network side effects; assert read-only mode cannot commit. If commitment is supported, specify conflicts, rollback and irreversible boundaries.
 
-- **开发指令：** 将动作事件映射到实际世界属性变化，再由该变化驱动可感知反馈；对有效、无效、不同行为与强度给出区别，接入既有物理/规则/表现。
-- **参数与边界：** action_event、effect_predicate、state_delta、cue_latency。
-- **最低验收：** 同输入不同上下文、无效动作、组合动作及退回；反馈必须来自已验证状态而非保底庆祝。
-- **反例与判定口径（待运行）：** 以权威状态独立计算应见反馈，注入成功/失败/取消和相同动作不同实际效果，比较实际画面/声音事件与状态时序；不允许纯庆祝伪造结果。当只修反馈可读性时归原则，和相关 M/P 共享真值。
+### P06 Visible World Response
 
-### P07 有意义的不行动
+- **Developer instruction:** Map action events to actual world property changes, and derive perceptible feedback from those changes. Differentiate valid, invalid and distinct actions/intensities using existing physics, rules and presentation.
+- **Parameters and bounds:** action_event, effect_predicate, state_delta, cue_latency.
+- **Minimum acceptance:** Identical inputs in different contexts, invalid actions, combinations and reversal; feedback reflects verified state rather than fallback celebration.
+- **Counterexample and decision criteria (not run):** Compute expected feedback independently from authoritative state; inject success, failure and cancellation, and identical actions with different effects. Compare actual visual/audio events with state timing. Celebration cannot fabricate outcomes. As a feedback-readability fix, this is a principle sharing truth with its relevant M/P owner.
 
-- **开发指令：** 明确休止、留白或 WAIT 是合法动词或区间；定义进度、资源、时间及误触影响；暂停/挂机与正当休止分开，在行动与不行动都具有方向性价值。
-- **参数与边界：** wait_duration、tacet_window、cost、pause_semantics。
-- **最低验收：** 主动等待、正常操作、误触、暂停与连续挂机；不能把系统代劳当玩家完成或用等待无限刷取。
-- **反例与判定口径（待运行）：** 定义等待时长、时钟暂停和不输入与明确 WAIT 的语义；比较同状态 WAIT/ACT 的实际可行性及机会成本，区分无输入故障；若持续等待恒优或什么都没改变，不能证明决策性休止。休闲欣赏可明确无策略要求。
+### P07 Meaningful Inaction
 
-### P08 温和失败与可恢复后果
+- **Developer instruction:** Make rest, silence or WAIT a legal action or interval. Define effects on progress, resources, time and accidental inputs. Distinguish pause/idling from intentional rest; action and inaction should both have situational value.
+- **Parameters and bounds:** wait_duration, tacet_window, cost, pause_semantics.
+- **Minimum acceptance:** Intentional wait, normal input, accidental input, pause and sustained idling; assistance is not credited as player action, and waiting cannot generate unlimited rewards.
+- **Counterexample and decision criteria (not run):** Specify wait duration, clock pause, and no-input versus explicit WAIT semantics. Compare actual feasibility and opportunity cost of WAIT/ACT in the same state; distinguish input failure. Always-optimal waiting or unchanged outcomes do not demonstrate a decision mechanic. Relaxed appreciation may explicitly have no strategic requirement.
 
-- **开发指令：** 为不佳行动提供可解释、有限、可逆的成本或尝试调整；允许无损退出/回看并恢复既得成果；保持选择在成果、效率或理解上有区别。
-- **参数与边界：** recovery_scope、cost_bound、undo_policy、exit_state。
-- **最低验收：** 正常/不佳/救援/退出/存读档，结果可区分且可修正；无离线惩罚、无永久软锁。
-- **反例与判定口径（待运行）：** 先指定父 M14 的恢复职责及不回滚的持久状态；对同失败原地恢复与整次重置比较资源、时间、可达路径，明确合法有限成本；验证救援/undo 不复制成果。若只是重试更快归 M14，无差异不新建规则。
+### P08 Gentle Failure and Recoverable Consequences
 
-### P09 多维调节区间
+- **Developer instruction:** Provide understandable, bounded, reversible costs or adjustments for poor actions. Permit lossless exit/review and recovery of earned progress. Preserve differences in outcomes, efficiency or understanding.
+- **Parameters and bounds:** recovery_scope, cost_bound, undo_policy, exit_state.
+- **Minimum acceptance:** Normal play, poor outcomes, rescue, exit and save/load; distinguishable correctable results, without offline punishment or permanent soft locks.
+- **Counterexample and decision criteria (not run):** Specify parent M14's recovery role and persistent state that is not rolled back. Compare in-place recovery and full reset for the same failure in resources, time and reachable paths, with lawful bounded costs. Rescue/undo cannot duplicate achievements. If the sole benefit is faster retry, use M14; do not create a redundant rule.
 
-- **开发指令：** 定义至少两维有相互作用的资源/状态，为每维指定有意义区间、两端影响、清晰提示及恢复行为；使取舍随环境改变而不是单纯最大化。
-- **参数与边界：** state_ranges、coupling、extreme_effect、recovery_rate。
-- **最低验收：** 典型与极端初态、不同政策模拟，轨迹可读、可恢复，不出现一劳永逸的全局最大化策略。
-- **反例与判定口径（待运行）：** 写向量分量的物理/游戏单位、区间端点、更新步长、耦合函数和源汇，声明外部扰动与恢复控制；在典型及极端初态用多种策略和扰动测有界性、可恢复性、振荡与支配策略，记录模拟时域/容差，不能用几条不同名称的条替代耦合。
+### P09 Coupled Regulation Ranges
 
-### P10 失败生成继承内容
+- **Developer instruction:** Define at least two interacting resource/state dimensions with meaningful ranges, effects at both extremes, legible cues and recovery actions. Trade-offs change with context instead of requiring simple maximization.
+- **Parameters and bounds:** state_ranges, coupling, extreme_effect, recovery_rate.
+- **Minimum acceptance:** Typical and extreme initial states, multiple policy simulations, readable recoverable trajectories; no universally dominant maximization policy.
+- **Counterexample and decision criteria (not run):** State physical/game units, bounds, step size, coupling function, sources and sinks, disturbances and recovery controls. Test boundedness, recoverability, oscillation and dominant strategies across typical/extreme starts, policies and disturbances, recording time horizon and tolerances. Differently named bars are not evidence of coupling.
 
-- **开发指令：** 分离单轮、永久历史与继承资产，按失败的真实原因打开新的情境或信息而非发放任意升级；明确继承白名单及重玩起点。
-- **参数与边界：** failure_reason、carry_whitelist、unlock_conditions、repeat_cap。
-- **最低验收：** 早败/晚败/成功/重复失败/中断，继承真实稳定，故意刷失败不得成为强制最优。
-- **反例与判定口径（待运行）：** 定义失败原因→继承内容/状态的映射，事前明确继承白名单与重复上限；从同初态对比失败原因和成功，重开后独立核对继承日志。若刷早败净收益长期恒优或随机奖励与失败无关联，则削弱目标或归普通成长。
+### P10 Failure Creates Inherited Content
 
-### P11 授权与协作成本
+- **Developer instruction:** Separate run state, permanent history and inherited assets. Unlock situations or information from actual causes of failure rather than arbitrary upgrades. Define an inheritance allowlist and restart point.
+- **Parameters and bounds:** failure_reason, carry_whitelist, unlock_conditions, repeat_cap.
+- **Minimum acceptance:** Early/late failure, success, repeated failure and interruption; stable accurate inheritance; intentional failure farming is not the forced optimum.
+- **Counterexample and decision criteria (not run):** Define failure-cause-to-content/state mapping, inheritance allowlist and repetition limits in advance. Compare failure causes and success from the same initial state; independently check inheritance on restart. If farming early deaths is always most profitable or rewards have no causal relation to failure, weaken the claim or classify as ordinary progression.
 
-- **开发指令：** 将重复事务分配给明确授权角色/自动流程，由玩家设预算、边界与例外；执行可观察，可撤销或处置；关键策略仍归玩家，保证中断、失败和资源不足恢复。
-- **参数与边界：** delegation_scope、budget、exception_queue、cancel_policy。
-- **最低验收：** 手动/授权同情境，撤回、并发、零预算、部分完成；没有隐藏越权或静默成本，玩家能理解。
-- **反例与判定口径（待运行）：** 划分玩家授权、代理执行、异常审批三种权限；零预算、撤销竞态、部分执行均核对实际资源与待办。比较手动 vs 委托的可控性、结果、真实成本与关键决策是否仍归玩家；若无需授权选择则归 P14 自动化架构。
+### P11 Delegation and Coordination Costs
 
-### P12 组合产生新动作语法
+- **Developer instruction:** Assign repetitive work to authorized roles or automation; let the player set budget, limits and exceptions. Make execution observable and reversible or manageable; key strategic decisions stay with the player. Recover from interruption, failure and insufficient resources.
+- **Parameters and bounds:** delegation_scope, budget, exception_queue, cancel_policy.
+- **Minimum acceptance:** Manual/delegated same-context workflows, withdrawal, concurrency, zero budget and partial completion; no hidden authority escalation or silent costs.
+- **Counterexample and decision criteria (not run):** Distinguish player authorization, agent execution and exception approval. For zero budget, revocation races and partial execution, reconcile actual resources and pending tasks. Compare control, outcomes, costs and retained key decisions against manual execution. Without authorization choices, use P14 automation architecture.
 
-- **开发指令：** 先构建可单独操作的组件/技能片段，根据组合条件改变动作权限、输入时序或转换规则；定义组合冲突、分解和反馈，至少让两种组合改变实际玩法。
-- **参数与边界：** component_verb、composition_predicate、conflict、transition。
-- **最低验收：** 独立组件/合法组合/冲突/不同顺序；组合不仅加数值，部分进展也能玩。
-- **反例与判定口径（待运行）：** 复用 M06/M20 的组件、事件与组合状态所有者；新增测试只证明动作语法差异（可用动词/合法时序/目标集合），对同内容比较 A/B/AB/非法组合。仅倍率差异回归 M06，勿新增一套组合引擎。
+### P12 Composition Creates a New Action Grammar
 
-### P13 关系与身份即规则
+- **Developer instruction:** Build independently usable components or skill fragments; combinations change legal actions, input sequences or transition rules. Define conflicts, disassembly and feedback; at least two combinations should change actual play.
+- **Parameters and bounds:** component_verb, composition_predicate, conflict, transition.
+- **Minimum acceptance:** Individual components, valid combinations, conflicts and orders; advantages extend beyond numerical bonuses, and partial progression remains playable.
+- **Counterexample and decision criteria (not run):** Reuse M06/M20 component, event and combination state ownership. Test only the new action grammar claim (verbs, legal sequences, target sets); compare A/B/AB/illegal combinations with identical content. Multipliers alone belong to M06; do not build a second composition engine.
 
-- **开发指令：** 定义角色身份权限、具体承诺和关系记忆，将行为上下文关联到可解释不同后果；设计责任冲突、退出或恢复和重要选择前的公平提示。
-- **参数与边界：** role_permissions、relationship_events、obligation、repair_policy。
-- **最低验收：** 同动作不同身份/关系、义务冲突、路径恢复和存档；不靠单一好感条任意锁定。
-- **反例与判定口径（待运行）：** 从可见的身份/关系/承诺构造同场景不同合法行动集合或因果后果；冲突按公开优先规则，记录修复或明示不可逆限制。若只看不透明好感分或结局换文案，不能证明关系即规则。
+### P13 Relationships and Identity as Rules
 
-### P14 有边界的自治世界
+- **Developer instruction:** Define identities, permissions, concrete commitments and relationship memory; map action context to explainably different outcomes. Provide conflicts of obligation, exits or recovery, and fair cues before important choices.
+- **Parameters and bounds:** role_permissions, relationship_events, obligation, repair_policy.
+- **Minimum acceptance:** Same action under different identities/relationships, obligation conflicts, recovery and saves; no arbitrary locking via a single affection meter.
+- **Counterexample and decision criteria (not run):** Construct different legal action sets or causal outcomes in the same scene using visible identity, relationship and commitments. Resolve conflicts by published priority; record repairs or explicitly state irreversible limits. Opaque affection scores or ending text changes alone do not prove relationships act as rules.
 
-- **开发指令：** 设计世界离散推进、预算与事件队列，定义阻塞事件是否暂停时间、优先级与公平推进条件，再按权威时钟处理事件；把计划、已执行事实与反馈分开，记录幂等身份，限制级联和重入。
-- **参数与边界：** tick_interval、action_budget、event_priority、max_events、pause_policy。
-- **最低验收：** 零预算、暂停、重载、重复触发、事件饥饿，实际发生的状态才写记录，无虚构离线进展。
-- **反例与判定口径（待运行）：** 明确逻辑时钟/现实时间、事件队列优先级与公平性、阻塞暂停条件、积压/预算限制及取消策略；重发 ID 与同快照恢复不得重复副作用。比较暂停、快进、离线策略及有无玩家干预；没有决策影响不计新玩法。
+### P14 Bounded World Autonomy
 
-### P15 因果生成内容
+- **Developer instruction:** Design discrete world progression, budgets and event queues. Define blocking events, whether they pause time, priorities and fair progress; process events according to an authoritative clock. Separate plans, executed facts and feedback; use idempotent identities and bound cascades/reentrancy.
+- **Parameters and bounds:** tick_interval, action_budget, event_priority, max_events, pause_policy.
+- **Minimum acceptance:** Zero budget, pause, reload, duplicate triggers and event starvation; log only actual state changes, no fictional offline progress.
+- **Counterexample and decision criteria (not run):** Specify logical versus wall-clock time, queue priority/fairness, blocking pause, backlog/budget limits and cancellation. Reissued IDs and snapshot recovery cannot duplicate side effects. Compare pause, fast-forward and offline policies with and without intervention. Without impact on decisions, this is not new gameplay.
 
-- **开发指令：** 从可复现世界、模型或历史生成实体和可达状态，再投影为谜面、证词、描述/收藏；定义种子、约束、可解性检查与失败回退，内容可追溯源状态。
-- **参数与边界：** seed、generator_version、constraints、retry_budget、provenance。
-- **最低验收：** 多样种子、极端输入、重复率、无解回退、溯源抽查；不把随机文本当真实模拟。
-- **反例与判定口径（待运行）：** 固定生成版本/种子/状态输入与可达性验证预算；对已知无解种子、超时、极端输入分别返回 INVALID/UNKNOWN 或有证据的回退，而非成功。验证内容到真实源状态的一致性；有限样本通过不保证所有生成项有效。
+### P15 Causally Generated Content
 
-### P16 公开规则与目标谓词
+- **Developer instruction:** Generate entities and reachable states from a reproducible world, model or history, then project them into puzzles, testimony, descriptions or collections. Define seeds, constraints, solvability checks and fallback; content is traceable to source state.
+- **Parameters and bounds:** seed, generator_version, constraints, retry_budget, provenance.
+- **Minimum acceptance:** Diverse seeds, extreme inputs, duplication rate, unsolvable fallback and provenance spot checks; random text is not a real simulation.
+- **Counterexample and decision criteria (not run):** Fix generator version, seed, state inputs and reachability-check budget. For known unsolvable seeds, timeout and extreme inputs, return INVALID/UNKNOWN or evidence-backed fallback, not success. Check consistency with underlying source state; finite passing samples do not guarantee validity of every generated item.
 
-- **开发指令：** 将合法规则、状态转换与成功谓词解耦；使用相同转换进行预览与结算，写一个小规模求解器或枚举检查目标可达、非预想解、反例和撤销。
-- **参数与边界：** state_key、goal_predicate、search_budget、preview_policy。
-- **最低验收：** 至少一合法解、无效/另类解、边界和回退；若要求唯一解给证明或搜索范围；不能只匹配作者步骤。
-- **反例与判定口径（待运行）：** 事先分别声明合法性、存在至少一解、是否要求唯一及等价类定义；有限搜索找到见证支持存在性，穷尽或证明才支持无解/唯一，预算耗尽是 UNKNOWN。用非作者路线、循环、对称等价、预览与结算反例测试同规则；保留合法创造解。
+### P16 Public Rules and Goal Predicates
 
-### P17 教会规则再要求迁移
+- **Developer instruction:** Decouple legal rules, state transitions and success predicates. Use the same transitions for preview and resolution; build a small solver or enumerator to check reachability, unintended solutions, counterexamples and undo.
+- **Parameters and bounds:** state_key, goal_predicate, search_budget, preview_policy.
+- **Minimum acceptance:** At least one valid solution, invalid and alternative solutions, boundaries and rollback; if uniqueness is required, provide proof or delimit the search. Never match only the designer's action sequence.
+- **Counterexample and decision criteria (not run):** Declare legality, existence, uniqueness (if required) and equivalence classes separately. A witness from finite search establishes existence; only exhaustive search or proof establishes impossibility/uniqueness; exhausted budget is UNKNOWN. Test unintended paths, cycles, symmetries and preview/resolution counterexamples against the same rules. Preserve legal creative solutions.
 
-- **开发指令：** 组织安全练习→独立推导→结构不同的组合或反转场景；提示按可见规则逐步提供，避免展示完整答案；设计迁移任务验证规则理解。
-- **参数与边界：** lesson_sequence、hint_levels、transfer_variant、optional_assist。
-- **最低验收：** 初次尝试能解释规则、未见答案场景可迁移；不能仅靠复刻教学动作或逐个试错刷过。
-- **反例与判定口径（待运行）：** 预先设计练习与结构不同但同规则的迁移任务、无提示/辅助条件；记录首次玩家实际策略及是否解释关键规则而非只记步骤。成功仅靠复制教程或重复猜测不能证实迁移；真实迁移用 E4，代理测试注明代理。
+### P17 Teach the Rule Before Testing Transfer
 
-### P18 情境适配型经济
+- **Developer instruction:** Sequence safe practice, independent deduction, and structurally different combinations or reversals. Offer layered hints based on visible rules rather than full solutions; design transfer tasks to test understanding.
+- **Parameters and bounds:** lesson_sequence, hint_levels, transfer_variant, optional_assist.
+- **Minimum acceptance:** First-time players can explain the rule and apply it in an unseen task; copying the tutorial or brute-force guessing alone is insufficient.
+- **Counterexample and decision criteria (not run):** Predefine practice and structurally different, same-rule transfer tasks and unassisted/assisted conditions. Record first-time players' strategies and explanations of key rules, not just memorized steps. Success via copying or repeated guesses does not establish transfer. E4 requires actual human evidence; label proxy tests as such.
 
-- **开发指令：** 定义需求、用途、时机及供给能力约束，依据匹配关系、成本及反馈决定价值；为不同需求设计替代与拒绝路线，接入有限资源及信任结果。
-- **参数与边界：** demand_tags、match_predicates、capacity、opportunity_cost。
-- **最低验收：** 库存相同但情境变化、低资源/拒绝/替代，决策随需求改变，无最高价恒优或群体刻板假设。
-- **反例与判定口径（待运行）：** 明确需求的可见依据、价值单位或多目标排序、供给容量与拒绝/替代代价；固定库存，在两种真实用途/约束下比较选择；检查变动只由需求而非隐藏脚本/歧视性假设造成。若恒选最高价则没有情境机制；与 M08 共享账本。
+### P18 Context-Sensitive Economy
 
-### P19 玩家作品即长期奖励
+- **Developer instruction:** Define needs, uses, timing and supply capacity; determine value from fit, cost and feedback. Provide alternatives and refusal routes for different needs; account for finite resources and trust outcomes.
+- **Parameters and bounds:** demand_tags, match_predicates, capacity, opportunity_cost.
+- **Minimum acceptance:** Same inventory in changed contexts, scarce resources, refusal and substitution; decisions adapt to demand, without always maximizing price or stereotyping groups.
+- **Counterexample and decision criteria (not run):** Specify observable demand signals, value units or multi-objective ranking, capacity and refusal/substitution costs. Fix inventory and compare choice under two genuine use cases/constraints. Ensure differences result from demand rather than hidden scripts or discriminatory assumptions. Always choosing the highest price does not demonstrate context sensitivity; share M08's ledger.
 
-- **开发指令：** 让真实创作、记录或构造过程输出与玩家选择一致的对象；支持稳定保存、重访、修改版本和适合的高保真展示/导出，显明实际功能和来源，不用徽章替代。
-- **参数与边界：** artifact_id/version、state_schema、history、export_profile。
-- **最低验收：** 完成/存档/重开/编辑/导出，内容和质量一致；真实产物而非截图伪装、失败不清空已得成果。
-- **反例与判定口径（待运行）：** 明确作品是可编辑权威模型、收藏记录还是不可逆导出；验证 round-trip（适用时）、版本兼容、导出像素/数据/精度与源状态，在部分完成/重载/失败时保留承诺成果。单纯展示可作为支持，不宣称新玩法；用户可选择不分享。
+### P19 Player-Created Artifacts as Lasting Rewards
 
-### P20 基础可达与自愿精通
+- **Developer instruction:** Let real creation, recording or construction produce an artifact reflecting player choices. Support stable saving, revisiting, version editing and suitable high-fidelity display/export; indicate actual function and provenance instead of replacing the artifact with a badge.
+- **Parameters and bounds:** artifact_id/version, state_schema, history, export_profile.
+- **Minimum acceptance:** Completion, save, reopen, edit and export preserve content and quality; genuine output, not a screenshot masquerading as an editable artifact; failures do not erase earned progress.
+- **Counterexample and decision criteria (not run):** Specify whether the artifact is an editable authoritative model, collection record or irreversible export. Verify round-trip (where applicable), version compatibility, exported pixels/data/precision against source state, and promised progress under partial completion, reload and failure. Display alone may be support; do not claim new gameplay. Sharing is voluntary.
 
-- **开发指令：** 设计基础完整路径和可选精通挑战；对实际输入与理解障碍提供语义等价的辅助，贯通反馈、评分、进展和恢复；如实记录自动代劳与玩家贡献。
-- **参数与边界：** assist_profile、completion_predicate、mastery_metric、comparison_scope。
-- **最低验收：** 开启和关闭辅助均走完整流程，真实玩家输入与自动辅助区分；基础体验不被高分门禁封锁。
-- **反例与判定口径（待运行）：** 从同目标列出基线/各辅助模式全路径、实际输入/自动贡献及比较政策，保持其他设计与质量基线；检验可操作、理解、反馈、保存、结算均畅通，不能拿高手评分门槛作完成要求。适用时通过真实目标用户检查障碍，不能靠代理推断无障碍完成。
+### P20 Accessible Completion and Optional Mastery
 
-### P21 提交窗口与反应权
+- **Developer instruction:** Provide a complete baseline path and optional mastery challenges. Address real input and comprehension barriers with semantically equivalent assistance across feedback, scoring, progress and recovery. Accurately distinguish automatic assistance from player contribution.
+- **Parameters and bounds:** assist_profile, completion_predicate, mastery_metric, comparison_scope.
+- **Minimum acceptance:** Both assisted and unassisted modes complete the full flow; actual player input and automated assistance are distinguished; advanced scores do not gate the baseline experience.
+- **Counterexample and decision criteria (not run):** For the same goal, document full baseline/assisted paths, actual input/automatic contributions and comparison policy, preserving other design and quality baselines. Check operability, comprehension, feedback, saving and settlement. Do not require expert scores for completion. Where applicable, test barriers with actual target users; proxy tests cannot establish accessibility.
 
-- **开发指令：** 将意图、预览、提交、响应、结算和清理划分为显式状态；定义权限、超时、取消、断线及重试，实际资源与事件一次结算，以唯一会话/提交 ID 防重；只有合法响应权能改变结算时才有玩家决策，纯事务安全属于工程约束。
-- **参数与边界：** session_id、commit_id、response_deadline、timeout_policy、idempotence。
-- **最低验收：** 交错输入/迟到确认/取消/断线/重复消息，预览不耗实际资源，结算一致、权利符合已公开的角色授权（不必对称）。
-- **反例与判定口径（待运行）：** 在一个明确的合法响应窗口实际给决策者可改变结算的选择；模拟取消前后、超时精确边界、迟到/乱序 ACK、重复 commit、断线重连，权威会话版本拒绝过期意图且原子结算一次。无此响应决策则只是事务框架；权限按角色而非机械对称。
+### P21 Commitment Windows and Response Rights
 
-### P22 非对称互助与共创
+- **Developer instruction:** Separate intention, preview, commit, response, settlement and cleanup into explicit states. Define permissions, timeout, cancellation, disconnection and retry. Settle actual resources/events once using unique session/commit IDs. Only response rights that can change settlement constitute player decisions; transaction safety alone is an engineering constraint.
+- **Parameters and bounds:** session_id, commit_id, response_deadline, timeout_policy, idempotence.
+- **Minimum acceptance:** Interleaved input, late acknowledgement, cancellation, disconnection and duplicate messages; previews do not consume resources; settlement is consistent and rights follow disclosed role permissions (not necessarily symmetric).
+- **Counterexample and decision criteria (not run):** Give a decision maker a legitimate choice that changes settlement within a defined response window. Simulate pre/post cancellation, exact timeout boundaries, late/out-of-order ACK, duplicate commit and reconnect. Reject stale intents using authoritative session versions and settle atomically once. Without a response decision, this is transaction architecture; rights follow roles rather than mandatory symmetry.
 
-- **开发指令：** 定义双方互补行动权限和共有作品/状态，设置真正依赖配合的场景，允许角色交换、救援、独立准备与缺席恢复；显示各方贡献。
-- **参数与边界：** role_verbs、shared_object_owner、rescue_rule、dropout_policy。
-- **最低验收：** 分别扮演各方、换位、单方缺席和恢复；两方都有决策与动作，不强制一方充当观众。
-- **反例与判定口径（待运行）：** 列角色动作集合和互补依赖，测试单方缺失、角色交换、抢占共享状态、恢复与可接受单人替代；若角色一方只能看另一方完成或合作仅叠加吞吐量，不符合目标。共同成果的责任与贡献可见，辅助不羞辱参与者。
+### P22 Asymmetric Cooperation and Co-Creation
 
-### P23 形态中的时间与累积
+- **Developer instruction:** Define complementary role actions and shared artifacts/state. Build scenarios genuinely dependent on cooperation; allow role swapping, rescue, independent preparation and dropout recovery. Make each contribution visible.
+- **Parameters and bounds:** role_verbs, shared_object_owner, rescue_rule, dropout_policy.
+- **Minimum acceptance:** Play each role, swap, drop out and recover; both roles have decisions and actions, and neither is forced to spectate.
+- **Counterexample and decision criteria (not run):** List role action sets and complementary dependencies; test absence, swapping, contention over shared state, recovery and acceptable solo alternatives. If one role only watches or cooperation only increases throughput, the intended design fails. Make responsibility and contribution visible; assistance must not humiliate participants.
 
-- **开发指令：** 以独立对象状态和历史驱动可解释的形态/结构变化；区分仅呈现的动画与会影响后续行动的实际状态；定义主动与被动演化、时间上界、持久化与停止条件；不把健康、能力或实际照料当游戏分数。
-- **参数与边界：** morph_state、growth_rule、time_cap、restore_policy。
-- **最低验收：** 同初态不同合法历史产生可见差异，快速推进/离线/重载稳定；不登录不产生虚假健康判断或惩罚。
-- **反例与判定口径（待运行）：** 定义实际状态变量、单位、时间步、上/下界、主动/被动更新、时钟和恢复规则；同初态用不同合法历史生成可重算轨迹，并和渲染分开验证。离线停更/暂停/重载不制造惩罚；仅形态动画不同归表现支持，实际选择差异须另证。
+### P23 Time and Accumulation in Form
 
-### P24 功能性成果判定
+- **Developer instruction:** Drive explainable changes in form or structure from independent object state and history. Distinguish cosmetic animation from state affecting future actions. Define active/passive evolution, time caps, persistence and stop conditions; do not score actual health, ability or care.
+- **Parameters and bounds:** morph_state, growth_rule, time_cap, restore_policy.
+- **Minimum acceptance:** Different legal histories from the same start produce visible differences; fast-forward, offline and reload remain stable. Absence produces no false health judgement or penalties.
+- **Counterexample and decision criteria (not run):** Specify actual state variables, units, time step, bounds, active/passive updates, clock and restoration rules. Generate reproducible trajectories from differing legal histories, verify separately from rendering. Offline suspension, pause and reload cannot create penalties. Cosmetic differences belong to presentation support; actual decision differences need separate evidence.
 
-- **开发指令：** 将成功定义为实际结构/动作满足目的：连通、传动、持续（仅目标实际依赖时间时）或联合目标等；读取真实状态检测，不以零件数或界面点击代替；提供断点诊断及合法替代方案。
-- **参数与边界：** functional_predicate、connectivity、duration、joint_conditions。
-- **最低验收：** 正常、断连、失效、瞬时达成、无关联的局部输出、意外合法方案；只给真实功能成功。
-- **反例与判定口径（待运行）：** 在 P16 同一判定器上声明量纲、可测功能目标、容差、必要的持续时间、采样频率、联合条件及来源；静态结构可直接验证稳定属性，不强加等待/计时；动态条件要求同一有效状态或持续轨迹的联合判定。构造刚过/刚不过/瞬时达成/各条件不同时成立/局部断连反例，不应通过。错误的替代计分 = 测试失败；合法不同结构均可过关。
+### P24 Functional Outcome Validation
 
-### P25 重复发现的再利用
+- **Developer instruction:** Define success as the actual structure/action meeting its purpose: connectivity, transmission, sustained operation (only when the goal depends on time) or joint goals. Read real state rather than counting parts or UI clicks. Provide breakpoint diagnosis and allow legitimate alternatives.
+- **Parameters and bounds:** functional_predicate, connectivity, duration, joint_conditions.
+- **Minimum acceptance:** Normal, disconnected, invalid, momentary, unrelated local outputs and unexpected valid solutions; credit actual functional success only.
+- **Counterexample and decision criteria (not run):** On the same P16 evaluator, specify units, measurable goals, tolerance, necessary duration, sampling rate, joint conditions and provenance. Static structures may directly verify stable properties without forced waiting. Dynamic goals require joint satisfaction in the same valid state or trajectory. Test just-passing, just-failing, momentary, mutually nonconcurrent and locally disconnected counterexamples; invalid proxies must not pass. Accept different lawful structures.
 
-- **开发指令：** 为首次发现记录身份及特征，重复发现只有在提供新样本信息、合法用途或有限转换时改变状态；处理容量、差异与上限，允许直接离开。
-- **参数与边界：** discovery_key、variation、reuse_cap、conversion_rate、inventory_policy。
-- **最低验收：** 重复/不同条件/满仓/全集及重载，守恒、无重复无穷收益，不为强迫刷取而制造重复。
-- **反例与判定口径（待运行）：** 选择证据分支（P03：独立新条件/样本及误差）或经济分支（M08/P18：真实用途、转换守恒/容量），可二者兼有但分别验收。重复同记录不加证据权重；兑换重复输入不得双领，不通过刻意降低掉率制造刷取；全收集后允许停止。
+### P25 Reuse of Repeated Discoveries
 
-## 组合交付示例（可移植原型，不是既有工程实测）
+- **Developer instruction:** Record identity and attributes at first discovery. Repeats change state only when they offer new sample information, legitimate use or bounded conversion. Handle capacity, variation and limits; allow players to leave.
+- **Parameters and bounds:** discovery_key, variation, reuse_cap, conversion_rate, inventory_policy.
+- **Minimum acceptance:** Repeats, different conditions, full inventory, complete collections and reload; conservation, no unlimited duplicate rewards, no forced grinding.
+- **Counterexample and decision criteria (not run):** Choose the evidence branch (P03: independent new conditions/samples and error) or economy branch (M08/P18: real use, conversion conservation/capacity); validate separately if both apply. Duplicate records cannot increase evidence weight; repeated redemption cannot double-pay. Do not deliberately lower drop rates to force farming; allow stopping when a collection is complete.
 
-- **音游精准输入 M04 + P06 + P07 + P20：** 同一权威谱面定义按、滑、休止；判断驱动音乐与画面反馈，辅助覆盖到评分与完整曲目；先测延迟/暂停/休止边界和首段完整表演，再进行真实手感对比。不要把精准判定一概转成额外伤害或数值。
-- **海洋探索 P01 + P03 + M19 + P25（可选择）：** 简单采集仍成立；可选观察工具在不同地点揭示独立证据，重复样本支持比较或有限用途；检查工具复用和对照逻辑，玩家可以悠闲离开，不强制科研任务。
-- **营造创作 P06 + P19 + P24：** 真实视线/连通和空间反馈支持多种构造，成果保存并可复用、展示/导出；设置断连、不同合法构造与恢复验收，保持现有美术和导出精度。
-- **持久拾荒 M01 + M08 + P04 + P14：** 用航行/维修真实账目权衡可读风险，物件和日志可追溯，世界时间和事件按合法边界推进；检查早期穷困路径、故障恢复、跨存档资源守恒；不因快速重试配方破坏持久世界。
+## Combined delivery examples (portable prototypes, not tested on existing projects)
 
-所有参数和组合都待针对具体构建验证，不代表任何源项目已实装，或已由真实玩家证明好玩。
+- **Precision rhythm input M04 + P06 + P07 + P20:** One authoritative chart defines presses, slides and rests; judgement drives music and visual feedback. Assistance covers scoring and the full track. Test latency, pause/rest boundaries and the complete opening performance before comparing human feel. Precision does not automatically imply bonus damage or numerical rewards.
+- **Ocean exploration P01 + P03 + M19 + P25 (optional):** Simple collecting remains complete. Optional observation tools reveal independent evidence at different sites; repeated samples enable comparison or bounded uses. Check tool reuse and controls; players may leave leisurely without compulsory research.
+- **Creative construction P06 + P19 + P24:** Real sightlines/connectivity and spatial feedback support different structures; save, reuse, display and export the artifact. Test disconnected cases, alternative valid constructions and recovery while retaining existing visual and export quality.
+- **Persistent scavenging M01 + M08 + P04 + P14:** Use actual navigation/repair accounting to balance legible risk; trace objects and logs, and advance world time/events within valid limits. Test early scarcity, fault recovery and cross-save resource conservation; rapid retry must not damage the persistent world.
+
+All parameters and combinations require validation in the specific build. None implies implementation in any source project or demonstrated enjoyment by human players.
